@@ -953,7 +953,12 @@ export function createChatService({ dataDirectory } = {}) {
     });
   });
 
-  return { close, handleUpgrade, installRoutes };
+  function isSignedIn(request) {
+    if (!hasSameOrigin(request, trustProxy)) return false;
+    return Boolean(userFromRequest(request)?.password_hash);
+  }
+
+  return { close, handleUpgrade, installRoutes, isSignedIn };
 }
 
 export function isLoopbackRequest(request) {
