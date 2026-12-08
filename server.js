@@ -76,7 +76,7 @@ export function createEmberServer() {
   server.chatService = chat;
   server.on("upgrade", (request, socket, head) => {
     if (request.url === "/wisp/" || request.url === "/firefox-wasm/wisp/") {
-      if (isLoopbackRequest(request) || chat.isSignedIn(request)) wisp.routeRequest(request, socket, head);
+      if (process.env.WISP_PUBLIC === "1" || isLoopbackRequest(request) || chat.isSignedIn(request)) wisp.routeRequest(request, socket, head);
       else socket.destroy();
       return;
     }

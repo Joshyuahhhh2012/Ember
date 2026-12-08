@@ -121,3 +121,6 @@ no shop or avatar-decoration system. The cloud-games dialog routes the
 requested Fortnite page and the official Roblox website through Ember's proxy.
 Browser, games, chat, profile, and cloud dialogs open full-screen; the VM
 dialog contains only its launch button, and the desktop app starts maximized.
+Set `WISP_PUBLIC=1` to let any client, signed in or not, use the Wisp proxy.
+Private and loopback destinations stay blocked, but the proxy is then open to
+the internet.
