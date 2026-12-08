@@ -1,0 +1,2047 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11131a">
+    <meta name="description" content="Ember — your browser for the web, games, and chat.">
+    <title>Ember — Browser</title>
+    <link rel="icon" href="/ember-logo.svg">
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, ui-sans-serif, system-ui, sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        --app-bg: #0b0b0c;
+        --chrome: #171718;
+        --chrome-raised: #2d2d2f;
+        --surface: #111112;
+        --surface-raised: #202022;
+        --text: #f6f6f7;
+        --muted: #a5a5aa;
+        --line: rgba(255, 255, 255, .1);
+        --accent: #ff6b5e;
+        --danger: #ff9a76;
+        --tabs-background: #151516;
+        --tab-selected: #2d2d2f;
+        --tab-hover: #222224;
+        background: var(--app-bg);
+        color: var(--text);
+      }
+
+      :root[data-theme="firefox"] {
+        --app-bg: #171a24;
+        --chrome: #202431;
+        --chrome-raised: #2b3040;
+        --surface: #171a24;
+        --surface-raised: #272b38;
+        --text: #f5f7ff;
+        --muted: #aeb5c8;
+        --line: rgba(220, 228, 255, .13);
+        --accent: #8b9cff;
+        --tabs-background: #202431;
+        --tab-selected: #2b3040;
+        --tab-hover: #252a38;
+      }
+
+      :root[data-theme="ocean"] {
+        --app-bg: #08191e;
+        --chrome: #0e2229;
+        --chrome-raised: #16323a;
+        --surface: #0b1c21;
+        --surface-raised: #153139;
+        --text: #e9fbff;
+        --muted: #9ab9bf;
+        --line: rgba(180, 236, 244, .13);
+        --accent: #56d6c5;
+        --tabs-background: #0e2229;
+        --tab-selected: #16323a;
+        --tab-hover: #122a31;
+      }
+
+      :root[data-theme="aurora"] {
+        --app-bg: #15101f;
+        --chrome: #1d172b;
+        --chrome-raised: #29213a;
+        --surface: #181323;
+        --surface-raised: #292139;
+        --text: #fbf5ff;
+        --muted: #b7a9c5;
+        --line: rgba(231, 207, 255, .14);
+        --accent: #d29aff;
+        --tabs-background: #1d172b;
+        --tab-selected: #29213a;
+        --tab-hover: #241d33;
+      }
+
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --app-bg: #eef1f7;
+        --chrome: #dfe4ee;
+        --chrome-raised: #f5f7fb;
+        --surface: #f7f8fb;
+        --surface-raised: #e9edf5;
+        --text: #222738;
+        --muted: #687087;
+        --line: rgba(31, 41, 63, .15);
+        --accent: #5969d9;
+        --danger: #b42318;
+        --tabs-background: #dfe1e5;
+        --tab-selected: #fff;
+        --tab-hover: #eef0f2;
+      }
+
+      * {
+        box-sizing: border-box;
+        transition: opacity .18s ease, background-color .2s ease, color .2s ease, border-color .2s ease;
+      }
+
+      @keyframes ember-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        background: var(--app-bg);
+      }
+
+      button, input { font: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+
+      .page {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        flex-direction: column;
+        animation: ember-fade-in .28s ease-out both;
+      }
+
+      .browser-feature-actions {
+        display: grid;
+        width: min(100%, 500px);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .browser-feature-actions[hidden] { display: none; }
+
+      .browser-feature-action {
+        display: flex;
+        min-height: 96px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 1px solid rgba(255, 255, 255, .1);
+        border-radius: 17px;
+        background: rgba(255, 255, 255, .055);
+        box-shadow: inset 0 1px rgba(255, 255, 255, .07);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+      }
+
+      .browser-feature-action:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, .22);
+        background: rgba(255, 255, 255, .1);
+      }
+
+      .browser-feature-action svg {
+        width: 42px;
+        height: 46px;
+        padding: 9px;
+        border: 1px solid rgba(255, 255, 255, .1);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, .08);
+        color: var(--accent);
+        fill: currentColor;
+      }
+
+      button:not(:disabled):hover,
+      a:hover { opacity: .84; }
+
+      .github-action svg,
+      .settings-action svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+      }
+
+      .github-action,
+      .settings-action {
+        display: inline-grid;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--muted);
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .github-action:hover,
+      .settings-action:hover {
+        border-color: var(--line);
+        background: var(--chrome-raised);
+        color: var(--text);
+      }
+
+      .proxy-view {
+        position: fixed;
+        z-index: 5;
+        inset: 0;
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        background: var(--app-bg);
+      }
+
+      .browser-tab-strip {
+        display: flex;
+        min-width: 0;
+        height: 42px;
+        flex: 0 0 auto;
+        align-items: flex-end;
+        gap: 5px;
+        overflow-x: auto;
+        padding: 8px 3px 0;
+        border-bottom: 1px solid var(--line);
+        background: var(--tabs-background);
+        scrollbar-width: none;
+      }
+
+      .browser-tab-strip::-webkit-scrollbar { display: none; }
+
+      .browser-tab {
+        display: flex;
+        width: min(220px, 25vw);
+        min-width: 90px;
+        flex: 0 0 min(220px, 25vw);
+        height: 38px;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 8px 8px 0 0;
+        background: var(--tab-selected);
+        color: var(--text);
+        font-size: 11px;
+        box-shadow: inset 0 1px rgba(255, 255, 255, .055);
+      }
+
+      .browser-logo {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 auto;
+      }
+
+      .browser-tab span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .browser-tab-strip .proxy-home {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+        margin-bottom: 2px;
+        border-radius: 9px;
+        color: var(--muted);
+      }
+
+      .browser-tab-strip .proxy-home:hover { background: var(--tab-hover); color: var(--text); }
+      .browser-tab-strip .proxy-home svg { width: 16px; height: 16px; }
+
+      .browser-tab-spacer { flex: 1 0 6px; }
+
+      .proxy-toolbar {
+        display: flex;
+        flex: 0 0 auto;
+        min-height: 60px;
+        align-items: center;
+        gap: 5px;
+        padding: 9px 13px;
+        border-bottom: 1px solid var(--line);
+        background: var(--chrome);
+      }
+
+      .dialog-close {
+        display: grid;
+        min-width: 36px;
+        height: 34px;
+        place-items: center;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: rgba(255, 255, 255, .075);
+        box-shadow: inset 0 1px rgba(255, 255, 255, .06);
+        color: var(--text);
+        cursor: pointer;
+      }
+
+      .dialog-close:hover { background: var(--chrome-raised); }
+
+      .proxy-toolbar button {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: opacity .18s ease, background .16s, color .16s;
+      }
+
+      .proxy-toolbar button:hover:not(:disabled) {
+        background: var(--chrome-raised);
+        color: var(--text);
+      }
+
+      .proxy-toolbar button:disabled {
+        color: #66656e;
+        cursor: default;
+      }
+
+      .proxy-toolbar button svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .proxy-toolbar .toolbar-fullscreen {
+        display: inline-flex;
+        width: auto;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 6px;
+        padding: 0 10px;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .browser-address-form {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        height: 38px;
+        align-items: center;
+        gap: 9px;
+        margin-left: 5px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-raised);
+        color: var(--muted);
+        transition: border-color .16s, background .16s, box-shadow .16s;
+      }
+
+      .browser-address-form:focus-within {
+        border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+        background: var(--chrome-raised);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+      }
+
+      .browser-address-form svg {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 auto;
+      }
+
+      #browser-address {
+        width: 100%;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--text);
+        font-size: 12px;
+      }
+
+      #browser-address:focus-visible { outline: 0; }
+      #browser-address::selection { background: rgba(255, 145, 92, .35); }
+
+      .browser-error {
+        margin: 0;
+        padding: 7px 16px;
+        background: rgba(112, 39, 29, .45);
+        color: #ffb09c;
+        font-size: 12px;
+        text-align: left;
+      }
+      .browser-error:empty { display: none; }
+
+      .browser-home {
+        position: relative;
+        display: grid;
+        min-height: 0;
+        flex: 1;
+        place-items: center;
+        overflow: auto;
+        padding: 36px 20px;
+        background: var(--app-bg);
+      }
+
+      .browser-home[hidden] { display: none; }
+
+      .home-content {
+        display: flex;
+        width: min(100%, 660px);
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+        margin: auto;
+        animation: ember-fade-in .32s ease-out both;
+      }
+
+      .home-logo {
+        width: 88px;
+        height: 88px;
+        filter: drop-shadow(0 10px 32px rgba(255, 69, 58, .18));
+        user-select: none;
+      }
+
+      .home-search-form {
+        display: flex;
+        width: 100%;
+        min-height: 58px;
+        align-items: center;
+        gap: 12px;
+        padding: 0 18px;
+        border: 1px solid rgba(255, 255, 255, .17);
+        border-radius: 17px;
+        background: rgba(255, 255, 255, .09);
+        box-shadow: inset 0 1px rgba(255, 255, 255, .12), 0 16px 48px rgba(0, 0, 0, .2);
+        color: var(--muted);
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+      }
+
+      .home-search-form:focus-within {
+        border-color: color-mix(in srgb, var(--accent) 62%, white 8%);
+        background: rgba(255, 255, 255, .12);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent), 0 18px 48px rgba(0, 0, 0, .24);
+      }
+
+      .home-search-form > svg { width: 20px; height: 20px; flex: 0 0 auto; }
+      #home-search-input {
+        width: 100%;
+        min-width: 0;
+        height: 56px;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--text);
+        font-size: 15px;
+      }
+      #home-search-input::placeholder { color: var(--muted); opacity: .9; }
+      #home-search-input:focus-visible { outline: 0; }
+
+      #proxy-frame,
+      #games-frame {
+        width: 100%;
+        min-height: 0;
+        flex: 1;
+        border: 0;
+        background: var(--app-bg);
+      }
+
+      #proxy-frame[hidden] { display: none; }
+
+      #vm-dialog[open] { display: grid; place-items: center; }
+      #launch-ember-vm { width: min(320px, calc(100vw - 40px)); justify-content: center; padding: 18px 22px; }
+
+      .feature-dialog {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        background: var(--surface);
+        color: var(--text);
+        opacity: 0;
+        transition: opacity .2s ease, display .2s allow-discrete, overlay .2s allow-discrete;
+      }
+
+      .feature-dialog[open] { opacity: 1; }
+
+      @starting-style {
+        .feature-dialog[open] { opacity: 0; }
+      }
+
+      .feature-dialog::backdrop {
+        background: rgba(0, 0, 0, .66);
+        backdrop-filter: blur(8px);
+        opacity: 0;
+        transition: opacity .2s ease, display .2s allow-discrete, overlay .2s allow-discrete;
+      }
+
+      .feature-dialog[open]::backdrop { opacity: 1; }
+
+      @starting-style {
+        .feature-dialog[open]::backdrop { opacity: 0; }
+      }
+
+      .dialog-shell {
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+      }
+
+      .dialog-header {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .dialog-header h2 { margin: 0; font-size: 18px; }
+      .dialog-close { font-size: 22px; line-height: 1; }
+
+      .provider-links {
+        display: grid;
+        width: min(100% - 48px, 900px);
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+        align-content: center;
+        margin: auto;
+        padding: 24px;
+      }
+
+      .provider-card {
+        display: flex;
+        min-height: 68px;
+        align-items: center;
+        gap: 13px;
+        padding: 12px 14px;
+        border: 1px solid rgba(255, 255, 255, .13);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, .065);
+        color: var(--text);
+        backdrop-filter: blur(20px) saturate(150%);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        text-decoration: none;
+        transition: opacity .18s ease, border-color .2s, background .2s, transform .2s;
+      }
+
+      button.provider-card {
+        width: 100%;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .provider-card:hover {
+        transform: translateY(-1px);
+        border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+        background: rgba(255, 255, 255, .11);
+      }
+
+      .provider-mark {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      .provider-card strong,
+      .provider-card small { display: block; }
+
+      .settings-content {
+        display: grid;
+        width: min(100% - 40px, 680px);
+        gap: 18px;
+        align-content: start;
+        align-self: center;
+        flex: 1;
+        overflow: auto;
+        padding: 28px 0;
+      }
+
+      .settings-group {
+        display: grid;
+        gap: 8px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, .055);
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+      }
+
+      .settings-group label { font-size: 13px; font-weight: 750; }
+      .settings-group select {
+        width: 100%;
+        min-height: 40px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: 13px;
+      }
+
+      #settings-status { min-height: 18px; color: var(--muted); font-size: 12px; }
+      #settings-status[data-state="error"] { color: var(--danger); }
+
+      .chat-dialog .dialog-shell { min-height: 0; }
+
+      .chat-header-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .chat-action-button {
+        min-height: 36px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: rgba(255, 255, 255, .06);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .chat-action-button:hover { border-color: color-mix(in srgb, var(--accent) 48%, transparent); }
+      .chat-action-button[hidden] { display: none; }
+
+      .chat-auth {
+        display: grid;
+        width: min(100% - 40px, 430px);
+        gap: 12px;
+        align-content: center;
+        align-self: center;
+        flex: 1;
+        padding: 28px 0;
+      }
+
+      .chat-auth[hidden],
+      .chat-app[hidden] { display: none; }
+
+      .chat-auth form { display: grid; gap: 12px; }
+      .chat-auth label { color: var(--text); font-size: 13px; font-weight: 700; }
+
+      .chat-auth input,
+      .chat-compose textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        outline: 0;
+        background: rgba(255, 255, 255, .06);
+        color: var(--text);
+        font: inherit;
+      }
+
+      .chat-auth input { height: 44px; padding: 0 12px; }
+      .chat-auth input:focus,
+      .chat-compose textarea:focus { border-color: color-mix(in srgb, var(--accent) 62%, transparent); }
+
+      .chat-auth p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+      .chat-auth-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: rgba(255, 255, 255, .045);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+      }
+
+      .chat-auth-tab {
+        min-height: 36px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .chat-auth-tab[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text); }
+      .chat-auth-tab[hidden] { display: none; }
+
+      .chat-primary-button {
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--text);
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .chat-primary-button:hover { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+      .chat-primary-button:disabled { opacity: .55; cursor: wait; }
+
+      .chat-app {
+        display: grid;
+        min-height: 0;
+        flex: 1;
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .chat-person-row {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .chat-sidebar {
+        min-height: 0;
+        overflow: auto;
+        padding: 14px;
+        border-right: 1px solid var(--line);
+        background: rgba(255, 255, 255, .035);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+      }
+
+      .chat-sidebar-label {
+        margin: 18px 0 7px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .13em;
+      }
+
+      .chat-sidebar-label:first-of-type { margin-top: 6px; }
+
+      .chat-room-button,
+      .chat-profile-button,
+      .chat-dm-button {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        min-height: 36px;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 9px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        text-align: left;
+      }
+
+      .chat-room-button:hover,
+      .chat-profile-button:hover,
+      .chat-dm-button:hover,
+      .chat-room-button[aria-current="page"],
+      .chat-profile-button[aria-current="page"] {
+        background: rgba(255, 255, 255, .09);
+        color: var(--text);
+      }
+
+      .chat-room-button[aria-current="page"] { box-shadow: inset 2px 0 var(--accent); }
+
+      .chat-list { display: grid; gap: 3px; }
+      .chat-profile-button { flex: 1; overflow: hidden; }
+      .chat-person-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      .chat-dm-button {
+        width: 34px;
+        flex: 0 0 34px;
+        justify-content: center;
+        padding: 0;
+        color: var(--muted);
+      }
+
+      .chat-badge {
+        display: inline-flex;
+        min-height: 17px;
+        align-items: center;
+        padding: 1px 6px;
+        border: 1px solid rgba(255, 176, 120, .25);
+        border-radius: 999px;
+        background: rgba(255, 151, 92, .1);
+        color: var(--accent);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .04em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .chat-badge.owner { border-color: rgba(255, 209, 113, .32); background: rgba(255, 190, 80, .1); color: #ffdc8a; }
+      .chat-badge.member { border-color: rgba(145, 178, 255, .24); background: rgba(123, 151, 255, .08); color: #b6c8ff; }
+      .chat-message-meta .chat-profile-link { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: var(--accent); cursor: pointer; font-size: 12px; font-weight: 750; }
+      .chat-message-meta .chat-profile-link:hover { text-decoration: underline; }
+
+      .chat-online-dot {
+        width: 7px;
+        height: 7px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        background: #6fd39e;
+      }
+
+      .chat-person-row.offline .chat-online-dot { background: #665c57; }
+      .chat-empty-list { margin: 5px 8px; color: var(--muted); font-size: 11px; }
+
+      .chat-conversation {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+      }
+
+      .chat-conversation-header {
+        display: flex;
+        min-height: 60px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .chat-conversation-header h3 { margin: 0; font-size: 14px; }
+      .chat-connection-status { color: var(--muted); font-size: 11px; }
+
+      .chat-messages {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: 12px;
+        overflow: auto;
+        padding: 18px;
+        overscroll-behavior: contain;
+      }
+
+      .chat-message { max-width: min(100%, 680px); }
+      .chat-message-meta { display: flex; align-items: baseline; gap: 9px; margin-bottom: 3px; }
+      .chat-message-meta strong { color: var(--accent); font-size: 12px; }
+      .chat-message-meta time { color: var(--muted); font-size: 10px; }
+      .chat-message-body { color: var(--text); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+      .chat-message.mine .chat-message-meta strong { color: var(--accent); }
+
+      .chat-compose {
+        display: flex;
+        align-items: flex-end;
+        gap: 9px;
+        padding: 12px 16px 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .chat-compose textarea {
+        min-height: 42px;
+        max-height: 120px;
+        resize: vertical;
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+
+      .chat-error {
+        min-height: 0;
+        margin: 0;
+        padding: 0 18px;
+        color: var(--danger);
+        font-size: 12px;
+      }
+
+      .chat-error:not(:empty) { padding-bottom: 12px; }
+
+      .chat-avatar {
+        position: relative;
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 800;
+      }
+
+      .chat-avatar-mini {
+        width: 23px;
+        height: 23px;
+        border-width: 1px;
+        font-size: 10px;
+      }
+
+      .chat-profile-button .chat-avatar-mini { margin: 0 2px 0 1px; }
+
+      .chat-profile-content {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow: auto;
+        padding: 30px 20px;
+        text-align: center;
+      }
+
+      .chat-profile-content h3 { margin: 0; font-size: clamp(24px, 4vw, 38px); }
+      .chat-profile-handle { margin: -8px 0 0; color: var(--muted); }
+      .chat-profile-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+      .chat-profile-joined { margin: 0; color: var(--muted); font-size: 13px; }
+
+      .provider-card,
+      .settings-group,
+      .chat-message,
+      #proxy-frame,
+      #games-frame {
+        animation: ember-fade-in .24s ease-out both;
+      }
+
+      .chat-header-actions [hidden] { display: none; }
+      .chat-dev-login { margin-top: 10px; }
+      .chat-dev-note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 520px) {
+        .browser-tab-strip { height: 38px; gap: 3px; padding: 4px 5px 0; }
+        .browser-tab { width: 90px; min-width: 90px; flex-basis: 90px; height: 30px; gap: 5px; padding: 0 7px; }
+        .browser-tab span { font-size: 10px; }
+        .github-action, .settings-action { width: 30px; height: 30px; }
+        .proxy-toolbar { gap: 2px; padding: 8px; }
+        .proxy-toolbar button { width: 32px; height: 34px; }
+        .proxy-toolbar .toolbar-fullscreen { width: 32px; height: 34px; justify-content: center; padding: 0; }
+        .fullscreen-label { display: none; }
+        .browser-address-form { margin-left: 2px; padding: 0 9px; }
+        .home-content { gap: 22px; }
+        .home-logo { width: 72px; height: 72px; }
+        .browser-feature-actions { gap: 9px; }
+        .browser-feature-action { min-height: 84px; border-radius: 14px; }
+        .browser-feature-action svg { width: 38px; height: 38px; border-radius: 12px; }
+        .provider-links { grid-template-columns: 1fr; }
+        .chat-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 132px minmax(0, 1fr); }
+        .chat-sidebar {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-rows: auto auto 1fr;
+          gap: 4px 8px;
+          padding: 8px 12px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .chat-sidebar-label { margin: 0; }
+        .chat-sidebar-label:first-of-type { margin-top: 0; }
+        .chat-room-button { grid-column: 1 / -1; }
+        .chat-list { display: flex; min-width: 0; gap: 4px; overflow-x: auto; }
+        .chat-person-row { width: max-content; min-width: max-content; }
+        .chat-profile-button { width: auto; min-width: max-content; }
+      }
+
+      @media (max-width: 360px) {
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          animation-duration: .01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: .01ms !important;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="/background-patterns.css">
+  </head>
+  <body>
+    <div class="page">
+      <section id="proxy-view" class="proxy-view" aria-label="Browser window">
+        <div class="browser-tab-strip" aria-label="Browser tab bar">
+          <div class="browser-tab" aria-current="page" aria-label="Ember browser tab">
+            <img class="browser-logo" src="/ember-logo.svg" alt="">
+            <span id="browser-tab-title">New Tab</span>
+          </div>
+          <button id="proxy-home" class="proxy-home" type="button" aria-label="New tab" title="New tab">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+          </button>
+          <span class="browser-tab-spacer"></span>
+          <nav class="browser-feature-actions" aria-label="Apps" hidden>
+            <button class="browser-feature-action" id="open-games" type="button" aria-label="Games" title="Games">
+              <svg viewBox="0 0 640 640" aria-hidden="true"><path d="M448 128C554 128 640 214 640 320C640 426 554 512 448 512L192 512C86 512 0 426 0 320C0 214 86 128 192 128L448 128zM192 240C178.7 240 168 250.7 168 264L168 296L136 296C122.7 296 112 306.7 112 320C112 333.3 122.7 344 136 344L168 344L168 376C168 389.3 178.7 400 192 400C205.3 400 216 389.3 216 376L216 344L248 344C261.3 344 272 333.3 272 320C272 306.7 261.3 296 248 296L216 296L216 264C216 250.7 205.3 240 192 240zM432 336C414.3 336 400 350.3 400 368C400 385.7 414.3 400 432 400C449.7 400 464 385.7 464 368C464 350.3 449.7 336 432 336zM496 240C478.3 240 464 254.3 464 272C464 289.7 478.3 304 496 304C513.7 304 528 289.7 528 272C528 254.3 513.7 240 496 240z"></path></svg>
+              <span>Games</span>
+            </button>
+            <button class="browser-feature-action" id="open-cloud" type="button" aria-label="Cloud gaming" title="Cloud gaming">
+              <svg viewBox="0 0 640 640" aria-hidden="true"><path d="M112 256C112 167.6 183.6 96 272 96C319.1 96 361.4 116.4 390.7 148.7C401.3 145.6 412.5 144 424 144C490.3 144 544 197.7 544 264C544 277.2 541.9 289.9 537.9 301.8C579.5 322.9 608 366.1 608 416C608 486.7 550.7 544 480 544L176 544C96.5 544 32 479.5 32 400C32 343.2 64.9 294.1 112.7 270.6C112.3 265.8 112 260.9 112 256zM272 144C210.1 144 160 194.1 160 256C160 264.4 160.9 272.6 162.7 280.5C165.4 292.6 158.4 304.8 146.6 308.6C107.9 321 80 357.3 80 400C80 453 123 496 176 496L480 496C524.2 496 560 460.2 560 416C560 378.6 534.3 347.1 499.5 338.4C492 336.5 485.9 331.2 483 324.1C480.1 317 480.9 308.9 485 302.4C492 291.3 496 278.2 496 264.1C496 224.3 463.8 192.1 424 192.1C412.9 192.1 402.5 194.6 393.2 199C382.7 204 370.1 200.7 363.4 191.2C343.1 162.6 309.7 144.1 272.1 144.1z"></path></svg>
+              <span>Cloud</span>
+            </button>
+            <button class="browser-feature-action" id="open-chat" type="button" aria-label="Chat" title="Chat">
+              <svg viewBox="0 0 640 640" aria-hidden="true"><path d="M267.7 576.9C267.7 576.9 267.7 576.9 267.7 576.9L229.9 603.6C222.6 608.8 213 609.4 205 605.3C197 601.2 192 593 192 584L192 512L160 512C107 512 64 469 64 416L64 192C64 139 107 96 160 96L480 96C533 96 576 139 576 192L576 416C576 469 533 512 480 512L359.6 512L267.7 576.9zM332 472.8C340.1 467.1 349.8 464 359.7 464L480 464C506.5 464 528 442.5 528 416L528 192C528 165.5 506.5 144 480 144L160 144C133.5 144 112 165.5 112 192L112 416C112 442.5 133.5 464 160 464L216 464C226.4 464 235.3 470.6 238.6 479.9C239.5 482.4 240 485.1 240 488L240 537.7C272.7 514.6 303.3 493 331.9 472.8z"></path></svg>
+              <span>Chat</span>
+            </button>
+            <button class="browser-feature-action" id="open-vm" type="button" aria-label="Virtual machines" title="Virtual machines">
+              <svg viewBox="0 0 48 36" fill="none" aria-hidden="true">
+                <rect x="2" y="2" width="44" height="25" rx="4" stroke="currentColor" stroke-width="2"></rect>
+                <path d="M18 33h12M24 27v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                <text x="24" y="19" fill="currentColor" font-size="12" font-weight="800" text-anchor="middle">VM</text>
+              </svg>
+              <span>VM</span>
+            </button>
+          </nav>
+          <a class="github-action" href="https://github.com/Joshyuahhhh2012/Ember" target="_blank" rel="noopener noreferrer" aria-label="Ember on GitHub" title="Ember on GitHub">
+            <svg viewBox="0 0 640 640" aria-hidden="true"><path d="M280.5 426.5C214.5 418.5 168 371 168 309.5C168 284.5 177 257.5 192 239.5C185.5 223 186.5 188 194 173.5C214 171 241 181.5 257 196C276 190 296 187 320.5 187C345 187 365 190 383 195.5C398.5 181.5 426 171 446 173.5C453 187 454 222 447.5 239C463.5 258 472 283.5 472 309.5C472 371 425.5 417.5 358.5 426C375.5 437 387 461 387 488.5L387 540.5C387 555.5 399.5 564 414.5 558C505 523.5 576 433 576 321C576 179.5 461 64 319.5 64C178 64 64 179.5 64 321C64 432 134.5 524 229.5 558.5C243 563.5 256 554.5 256 541L256 501C249 504 240 506 232 506C199 506 179.5 488 165.5 454.5C160 441 154 433 142.5 431.5C136.5 431 134.5 428.5 134.5 425.5C134.5 419.5 144.5 415 154.5 415C169 415 181.5 424 194.5 442.5C204.5 457 215 463.5 227.5 463.5C240 463.5 248 459 259.5 447.5C268 439 274.5 431.5 280.5 426.5z"></path></svg>
+          </a>
+          <button class="settings-action" id="open-settings" type="button" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 640 640" aria-hidden="true"><path d="M259.1 73.5C262.1 58.7 275.2 48 290.4 48L350.2 48C365.4 48 378.5 58.7 381.5 73.5L396 143.5C410.1 149.5 423.3 157.2 435.3 166.3L503.1 143.8C517.5 139 533.3 145 540.9 158.2L570.8 210C578.4 223.2 575.7 239.8 564.3 249.9L511 297.3C511.9 304.7 512.3 312.3 512.3 320C512.3 327.7 511.8 335.3 511 342.7L564.4 390.2C575.8 400.3 578.4 417 570.9 430.1L541 481.9C533.4 495 517.6 501.1 503.2 496.3L435.4 473.8C423.3 482.9 410.1 490.5 396.1 496.6L381.7 566.5C378.6 581.4 365.5 592 350.4 592L290.6 592C275.4 592 262.3 581.3 259.3 566.5L244.9 496.6C230.8 490.6 217.7 482.9 205.6 473.8L137.5 496.3C123.1 501.1 107.3 495.1 99.7 481.9L69.8 430.1C62.2 416.9 64.9 400.3 76.3 390.2L129.7 342.7C128.8 335.3 128.4 327.7 128.4 320C128.4 312.3 128.9 304.7 129.7 297.3L76.3 249.8C64.9 239.7 62.3 223 69.8 209.9L99.7 158.1C107.3 144.9 123.1 138.9 137.5 143.7L205.3 166.2C217.4 157.1 230.6 149.5 244.6 143.4L259.1 73.5zM320.3 400C364.5 399.8 400.2 363.9 400 319.7C399.8 275.5 363.9 239.8 319.7 240C275.5 240.2 239.8 276.1 240 320.3C240.2 364.5 276.1 400.2 320.3 400z"></path></svg>
+          </button>
+        </div>
+        <div class="proxy-toolbar" role="toolbar" aria-label="Browser controls">
+          <button id="proxy-back" type="button" aria-label="Back" title="Back (Alt+Left)">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <button id="proxy-forward" type="button" aria-label="Forward" title="Forward (Alt+Right)">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <button id="proxy-reload" type="button" aria-label="Reload" title="Reload (Ctrl+R)">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4m-4 5a8 8 0 0 0 14.9 3M20 20v-4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </button>
+          <form id="browser-nav-form" class="browser-address-form" role="search" aria-label="Browser address">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"></circle><path d="M3.5 12h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" stroke="currentColor" stroke-width="1.4"></path></svg>
+            <input id="browser-address" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search or enter a website" placeholder="Search or enter a website..." required>
+            <input id="search-engine" type="hidden" value="https://www.google.com/search?q=%s">
+          </form>
+          <button id="proxy-fullscreen" class="toolbar-fullscreen" type="button" aria-label="Fullscreen page" title="Fullscreen page">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span class="fullscreen-label">Fullscreen</span>
+          </button>
+        </div>
+        <p id="browser-error" class="browser-error" role="status" aria-live="polite"></p>
+        <main id="browser-home" class="browser-home" aria-label="Ember home">
+          <div class="home-content">
+            <img class="home-logo" src="/ember-logo.svg" alt="Ember">
+            <form id="home-search-form" class="home-search-form" role="search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"></circle><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+              <input id="home-search-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search or enter a website" placeholder="Search or enter a website" autofocus required>
+            </form>
+          </div>
+        </main>
+        <iframe id="proxy-frame" title="Proxied web page" src="about:blank" hidden allow="fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+      </section>
+
+    </div>
+
+    <dialog id="settings-dialog" class="feature-dialog" aria-labelledby="settings-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div>
+            <h2 id="settings-title">Settings</h2>
+          </div>
+          <button class="dialog-close" type="button" aria-label="Close settings">×</button>
+        </header>
+        <section class="settings-content" aria-label="Browser preferences">
+          <div class="settings-group">
+            <label for="theme-select">Theme</label>
+            <select id="theme-select">
+              <option value="ember">Ember</option>
+              <option value="firefox">Firefox-inspired</option>
+              <option value="ocean">Ocean</option>
+              <option value="aurora">Aurora</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+          <div class="settings-group">
+            <label for="background-select">Background pattern</label>
+            <select id="background-select">
+              <option value="none">None</option>
+              <option value="black-hexagons">Black Hexagons</option>
+              <option value="blue-strips">Blue Strips</option>
+              <option value="chess-board">Chess Board</option>
+              <option value="silent-sea">The Silent Sea</option>
+              <option value="modern-brick">Modern Brick</option>
+              <option value="gradient-animation">Gradient Background Animation</option>
+              <option value="curvy-waves">The Curvy Waves</option>
+              <option value="table-cloth">Table Cloth</option>
+              <option value="sliding-diagonals">Sliding Diagonals</option>
+              <option value="generative-art">Generative Art</option>
+              <option value="halftone">Halftone</option>
+            </select>
+          </div>
+          <div class="settings-group">
+            <label for="proxy-source-select">Proxy source</label>
+            <select id="proxy-source-select">
+              <option value="scramjet">Scramjet v2 (available)</option>
+              <option value="ultraviolet" disabled>Ultraviolet (Unavailable)</option>
+            </select>
+          </div>
+          <div class="settings-group">
+            <label for="proxy-transport-select">Proxy transport</label>
+            <select id="proxy-transport-select">
+              <option value="libcurl">Libcurl</option>
+              <option value="epoxy">Epoxy</option>
+              <option value="baremux" disabled>BareMux (Unavailable)</option>
+            </select>
+          </div>
+          <p id="settings-status" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="vm-dialog" class="feature-dialog" aria-label="Ember VM">
+      <a id="launch-ember-vm" class="provider-card" href="/firefox-wasm/" target="_blank" rel="noopener noreferrer">
+        <span class="provider-mark" aria-hidden="true">E</span><strong>Launch Ember VM</strong>
+      </a>
+    </dialog>
+
+    <dialog id="games-dialog" class="feature-dialog" aria-labelledby="games-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div>
+            <h2 id="games-title">Games</h2>
+          </div>
+          <button class="dialog-close" type="button" aria-label="Close games">×</button>
+        </header>
+        <iframe id="games-frame" title="UGS game catalog" src="about:blank"
+          sandbox="allow-scripts allow-forms allow-popups allow-pointer-lock"
+          allow="fullscreen; gamepad; pointer-lock" allowfullscreen referrerpolicy="no-referrer"></iframe>
+      </div>
+    </dialog>
+
+    <dialog id="cloud-dialog" class="feature-dialog cloud-dialog" aria-labelledby="cloud-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div>
+            <h2 id="cloud-title">Cloud gaming</h2>
+          </div>
+          <button class="dialog-close" type="button" aria-label="Close cloud gaming">×</button>
+        </header>
+        <nav class="provider-links" aria-label="Cloud games">
+          <button class="provider-card" id="open-fortnite" type="button">
+            <span class="provider-mark">F</span><span><strong>Fortnite</strong></span>
+          </button>
+          <button class="provider-card" id="open-roblox" type="button">
+            <span class="provider-mark">R</span><span><strong>Roblox</strong></span>
+          </button>
+        </nav>
+      </div>
+    </dialog>
+
+    <dialog id="chat-dialog" class="feature-dialog chat-dialog" aria-labelledby="chat-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div>
+            <h2 id="chat-title">Chat</h2>
+          </div>
+          <div class="chat-header-actions">
+            <button id="chat-account-profile" class="chat-action-button" type="button" hidden>My profile</button>
+            <button id="chat-sign-out" class="chat-action-button" type="button" hidden>Sign out</button>
+            <button class="dialog-close" type="button" aria-label="Close chat">×</button>
+          </div>
+        </header>
+        <section id="chat-auth" class="chat-auth" hidden aria-label="Chat account">
+          <div class="chat-auth-tabs" role="tablist" aria-label="Account action">
+            <button id="chat-login-mode" class="chat-auth-tab" type="button" role="tab" aria-selected="true">Sign in</button>
+            <button id="chat-register-mode" class="chat-auth-tab" type="button" role="tab" aria-selected="false">Create account</button>
+          </div>
+          <p id="chat-legacy-notice" hidden>Create a username and password to secure this account.</p>
+          <form id="chat-auth-form">
+            <label for="chat-username">Username</label>
+            <input id="chat-username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required>
+            <label for="chat-password">Password</label>
+            <input id="chat-password" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required>
+            <div id="chat-password-confirm-wrap" hidden>
+              <label for="chat-password-confirm">Confirm password</label>
+              <input id="chat-password-confirm" name="passwordConfirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" disabled>
+            </div>
+            <p>10–128 characters.</p>
+            <button id="chat-auth-submit" class="chat-primary-button" type="submit">Sign in</button>
+          </form>
+          <div id="chat-dev-login-wrap" hidden>
+            <button id="chat-dev-login" class="chat-primary-button chat-dev-login" type="button">Dev login</button>
+            <p class="chat-dev-note">Local testing only.</p>
+          </div>
+        </section>
+        <div id="chat-app" class="chat-app" hidden>
+          <aside class="chat-sidebar" aria-label="Chat conversations">
+            <button id="chat-general" class="chat-room-button" type="button" aria-current="page"># General</button>
+            <p class="chat-sidebar-label">ONLINE</p>
+            <div id="chat-users" class="chat-list"></div>
+            <p class="chat-sidebar-label">DIRECT MESSAGES</p>
+            <div id="chat-contacts" class="chat-list"></div>
+          </aside>
+          <section class="chat-conversation" aria-label="Current conversation">
+            <header class="chat-conversation-header">
+              <h3 id="chat-room-title"># General</h3>
+              <span id="chat-connection-status" class="chat-connection-status" role="status">Connecting…</span>
+            </header>
+            <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+            <form id="chat-send" class="chat-compose">
+              <label class="visually-hidden" for="chat-message">Message</label>
+              <textarea id="chat-message" maxlength="2000" rows="2" placeholder="Write a message…" required></textarea>
+              <button id="chat-send-button" class="chat-primary-button" type="submit">Send</button>
+            </form>
+          </section>
+        </div>
+        <p id="chat-error" class="chat-error" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
+
+    <dialog id="profile-dialog" class="feature-dialog" aria-labelledby="profile-dialog-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <div>
+            <h2 id="profile-dialog-title">Profile</h2>
+          </div>
+          <button class="dialog-close" type="button" aria-label="Close profile">×</button>
+        </header>
+        <div id="profile-content" class="chat-profile-content"></div>
+        <p id="profile-error" class="chat-error" role="status" aria-live="polite"></p>
+      </div>
+    </dialog>
+
+    <script src="/scramjet/scramjet.js"></script>
+    <script src="/controller/controller.api.js"></script>
+    <script src="/scramjet-utils/scramjet-utils.js"></script>
+    <script>
+      const proxyView = document.querySelector("#proxy-view");
+      const frame = document.querySelector("#proxy-frame");
+      const browserHome = document.querySelector("#browser-home");
+      const browserForm = document.querySelector("#browser-nav-form");
+      const homeSearchForm = document.querySelector("#home-search-form");
+      const homeSearchInput = document.querySelector("#home-search-input");
+      const browserAddress = document.querySelector("#browser-address");
+      const searchEngine = document.querySelector("#search-engine");
+      const browserError = document.querySelector("#browser-error");
+      const browserTabTitle = document.querySelector("#browser-tab-title");
+      const settingsDialog = document.querySelector("#settings-dialog");
+      const settingsStatus = document.querySelector("#settings-status");
+      const themeSelect = document.querySelector("#theme-select");
+      const backgroundSelect = document.querySelector("#background-select");
+      const proxySourceSelect = document.querySelector("#proxy-source-select");
+      const proxyTransportSelect = document.querySelector("#proxy-transport-select");
+      const address = browserAddress;
+      const error = browserError;
+      const gamesDialog = document.querySelector("#games-dialog");
+      const gamesFrame = document.querySelector("#games-frame");
+      const chatDialog = document.querySelector("#chat-dialog");
+      const vmDialog = document.querySelector("#vm-dialog");
+      const chatAuth = document.querySelector("#chat-auth");
+      const chatAuthForm = document.querySelector("#chat-auth-form");
+      const chatDevLoginWrap = document.querySelector("#chat-dev-login-wrap");
+      const chatDevLoginButton = document.querySelector("#chat-dev-login");
+      const chatApp = document.querySelector("#chat-app");
+      const chatError = document.querySelector("#chat-error");
+      const chatConnectionStatus = document.querySelector("#chat-connection-status");
+      const chatMessages = document.querySelector("#chat-messages");
+      const chatMessageInput = document.querySelector("#chat-message");
+      const profileDialog = document.querySelector("#profile-dialog");
+      const profileContent = document.querySelector("#profile-content");
+      const profileError = document.querySelector("#profile-error");
+      const browserApps = document.querySelector(".browser-feature-actions");
+      document.querySelector(".home-content").append(browserApps);
+      browserApps.hidden = false;
+      let currentTarget = "";
+      let scramjetController;
+      let scramjetFrame;
+      let scramjetInitialization;
+      const browserSettingsKey = "ember-browser-settings";
+      const validThemes = new Set(["ember", "firefox", "ocean", "aurora", "light"]);
+      const validBackgrounds = new Set([
+        "none", "black-hexagons", "blue-strips", "chess-board", "silent-sea",
+        "modern-brick", "gradient-animation", "curvy-waves", "table-cloth",
+        "sliding-diagonals", "generative-art", "halftone",
+      ]);
+      const validTransports = new Set(["libcurl", "epoxy"]);
+      let browserSettings = { theme: "ember", background: "none", proxySource: "scramjet", proxyTransport: "libcurl" };
+      let chatUser = null;
+      let chatSocket = null;
+      let chatShouldConnect = false;
+      let devLoginAvailable = false;
+      let authMode = "login";
+      let selectedConversation = { room: "general" };
+      let onlineChatUsers = [];
+      let chatContacts = [];
+
+      function setSettingsStatus(message, state = "info") {
+        settingsStatus.textContent = message;
+        settingsStatus.dataset.state = state;
+      }
+
+      function loadBrowserSettings() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(browserSettingsKey) || "null");
+          if (!stored || typeof stored !== "object") return;
+          browserSettings.theme = validThemes.has(stored.theme) ? stored.theme : "ember";
+          browserSettings.background = validBackgrounds.has(stored.background) ? stored.background : "none";
+          browserSettings.proxySource = "scramjet";
+          browserSettings.proxyTransport = validTransports.has(stored.proxyTransport) ? stored.proxyTransport : "libcurl";
+        } catch (reason) {
+          setSettingsStatus(`Could not read saved preferences: ${reason instanceof Error ? reason.message : String(reason)}`, "error");
+        }
+      }
+
+      function saveBrowserSettings() {
+        try {
+          localStorage.setItem(browserSettingsKey, JSON.stringify(browserSettings));
+          return true;
+        } catch (reason) {
+          setSettingsStatus(`Could not save preferences: ${reason instanceof Error ? reason.message : String(reason)}`, "error");
+          return false;
+        }
+      }
+
+      function applyBrowserSettings() {
+        document.documentElement.dataset.theme = browserSettings.theme;
+        document.documentElement.dataset.background = browserSettings.background;
+        themeSelect.value = browserSettings.theme;
+        backgroundSelect.value = browserSettings.background;
+        proxySourceSelect.value = browserSettings.proxySource;
+        proxyTransportSelect.value = browserSettings.proxyTransport;
+      }
+
+      loadBrowserSettings();
+      applyBrowserSettings();
+
+      themeSelect.addEventListener("change", () => {
+        browserSettings.theme = validThemes.has(themeSelect.value) ? themeSelect.value : "ember";
+        applyBrowserSettings();
+        if (saveBrowserSettings()) setSettingsStatus("Theme saved.");
+      });
+
+      backgroundSelect.addEventListener("change", () => {
+        browserSettings.background = validBackgrounds.has(backgroundSelect.value) ? backgroundSelect.value : "none";
+        applyBrowserSettings();
+        if (saveBrowserSettings()) setSettingsStatus("Background pattern saved.");
+      });
+
+      document.querySelector("#open-settings").addEventListener("click", () => {
+        if (!settingsDialog.open) settingsDialog.showModal();
+      });
+
+      document.querySelector("#open-vm").addEventListener("click", () => {
+        vmDialog.showModal();
+      });
+
+      document.querySelector("#launch-ember-vm").addEventListener("click", (event) => {
+        try {
+          const optionsKey = "chrome-demo-opts";
+          const options = JSON.parse(localStorage.getItem(optionsKey) || "{}");
+          if (!options || typeof options !== "object" || Array.isArray(options)) {
+            throw new Error("Saved Ember VM options are invalid.");
+          }
+          const wispUrl = new URL("/firefox-wasm/wisp/", window.location.origin);
+          wispUrl.protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+          options.wisp = wispUrl.href;
+          localStorage.setItem(optionsKey, JSON.stringify(options));
+          vmDialog.close();
+        } catch (reason) {
+          event.preventDefault();
+          vmDialog.close();
+          browserError.textContent = `Could not prepare Ember VM: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+      });
+
+      proxyTransportSelect.addEventListener("change", async () => {
+        const selectedTransport = proxyTransportSelect.value;
+        const previousTransport = browserSettings.proxyTransport;
+        proxyTransportSelect.disabled = true;
+        setSettingsStatus(`Switching to ${selectedTransport === "epoxy" ? "Epoxy" : "Libcurl"}…`);
+
+        try {
+          if (scramjetInitialization) await scramjetInitialization;
+          if (scramjetController && selectedTransport !== previousTransport) {
+            const transport = await createProxyTransport(selectedTransport);
+            scramjetController.setTransport(transport);
+          }
+          browserSettings.proxyTransport = selectedTransport;
+          applyBrowserSettings();
+          if (saveBrowserSettings()) setSettingsStatus(`${selectedTransport === "epoxy" ? "Epoxy" : "Libcurl"} transport selected.`);
+        } catch (reason) {
+          proxyTransportSelect.value = previousTransport;
+          setSettingsStatus(`Could not switch transport: ${reason instanceof Error ? reason.message : String(reason)}`, "error");
+        } finally {
+          proxyTransportSelect.disabled = false;
+        }
+      });
+
+      function createProxyTransport(transportName) {
+        const websocket = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/wisp/`;
+        if (transportName === "epoxy") {
+          return import("/epoxy/index.mjs").then(async ({ default: EpoxyTransport }) => {
+            const transport = new EpoxyTransport({ wisp: websocket });
+            await transport.init();
+            return transport;
+          });
+        }
+
+        return import("/libcurl/index.mjs").then(({ LibcurlClient }) => new LibcurlClient({ websocket }));
+      }
+
+      function resolveAddress(input, template) {
+        try {
+          return new URL(input).toString();
+        } catch (reason) {
+          if (!(reason instanceof TypeError)) throw reason;
+        }
+
+        try {
+          const url = new URL(`http://${input}`);
+          if (url.hostname.includes(".")) return url.toString();
+        } catch (reason) {
+          if (!(reason instanceof TypeError)) throw reason;
+        }
+
+        return template.replace("%s", encodeURIComponent(input));
+      }
+
+      function updateBrowserTabTitle(url) {
+        try {
+          browserTabTitle.textContent = new URL(url).hostname || "New Tab";
+        } catch {
+          browserTabTitle.textContent = "Ember";
+        }
+      }
+
+      async function initializeScramjet() {
+        if (scramjetController) return;
+        if (scramjetInitialization) return scramjetInitialization;
+        scramjetInitialization = (async () => {
+          if (!navigator.serviceWorker) {
+            throw new Error("This browser does not support service workers.");
+          }
+
+          const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+          await navigator.serviceWorker.ready;
+          const serviceworker = navigator.serviceWorker.controller || registration.active;
+          if (!serviceworker) throw new Error("Scramjet's service worker did not become available.");
+
+          const { Controller } = window.$scramjetController;
+          scramjetController = new Controller({
+            serviceworker,
+            transport: await createProxyTransport(browserSettings.proxyTransport),
+          });
+          await scramjetController.wait();
+          scramjetFrame = scramjetController.createFrame(frame, {
+            plugins: [
+              new window.$scramjetUtils.UrlWatcherPlugin((url) => {
+                currentTarget = url;
+                address.value = url;
+                browserAddress.value = url;
+                updateBrowserTabTitle(url);
+              }),
+            ],
+          });
+        })();
+        try {
+          await scramjetInitialization;
+        } finally {
+          scramjetInitialization = null;
+        }
+      }
+
+      async function navigateTo(input) {
+        error.textContent = "";
+        browserError.textContent = "";
+
+        try {
+          const target = resolveAddress(input.trim(), searchEngine.value);
+          await initializeScramjet();
+          scramjetFrame.go(target);
+          currentTarget = target;
+          address.value = target;
+          browserAddress.value = target;
+          updateBrowserTabTitle(target);
+          browserHome.hidden = true;
+          frame.hidden = false;
+          proxyView.hidden = false;
+        } catch (reason) {
+          const message = `Could not start the proxy: ${reason instanceof Error ? reason.message : String(reason)}`;
+          error.textContent = message;
+          browserError.textContent = message;
+        }
+      }
+
+      browserForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await navigateTo(browserAddress.value);
+      });
+
+      homeSearchForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        browserAddress.value = homeSearchInput.value.trim();
+        await navigateTo(browserAddress.value);
+      });
+
+      document.querySelector("#proxy-home").addEventListener("click", () => {
+        frame.src = "about:blank";
+        frame.hidden = true;
+        browserHome.hidden = false;
+        currentTarget = "";
+        browserAddress.value = "";
+        homeSearchInput.value = "";
+        browserError.textContent = "";
+        browserTabTitle.textContent = "New Tab";
+      });
+
+      document.querySelector("#proxy-back").addEventListener("click", () => {
+        scramjetFrame?.back();
+      });
+
+      document.querySelector("#proxy-forward").addEventListener("click", () => {
+        scramjetFrame?.forward();
+      });
+
+      document.querySelector("#proxy-reload").addEventListener("click", () => {
+        scramjetFrame?.reload();
+      });
+
+      const fullscreenButton = document.querySelector("#proxy-fullscreen");
+      fullscreenButton.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement === frame) {
+            await document.exitFullscreen();
+          } else {
+            await frame.requestFullscreen();
+          }
+        } catch (reason) {
+          browserError.textContent = `Could not change fullscreen: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        const isFullscreen = document.fullscreenElement === frame;
+        fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+        fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Fullscreen page");
+        fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "Fullscreen page";
+        fullscreenButton.querySelector(".fullscreen-label").textContent = isFullscreen ? "Exit fullscreen" : "Fullscreen";
+      });
+
+      document.querySelector("#open-games").addEventListener("click", () => {
+        gamesDialog.showModal();
+        if (gamesFrame.src === "about:blank") gamesFrame.src = "/games.html";
+      });
+
+      document.querySelectorAll(".dialog-close").forEach((button) => {
+        button.addEventListener("click", () => button.closest("dialog").close());
+      });
+
+      gamesDialog.addEventListener("close", () => {
+        gamesFrame.src = "about:blank";
+      });
+
+      document.querySelector("#open-cloud").addEventListener("click", () => {
+        document.querySelector("#cloud-dialog").showModal();
+      });
+
+      document.querySelector("#open-fortnite").addEventListener("click", async () => {
+        const target = "https://nowgg.fun/apps/aptoide/5874/aptoide.html?deep_link=aptoidesearch://com.epicgames.fortnite";
+        document.querySelector("#cloud-dialog").close();
+        address.value = target;
+        await navigateTo(target);
+      });
+
+      document.querySelector("#open-roblox").addEventListener("click", async () => {
+        const target = "https://www.roblox.com/";
+        document.querySelector("#cloud-dialog").close();
+        address.value = target;
+        await navigateTo(target);
+      });
+
+      function requestJson(url, options) {
+        return fetch(url, options).then(async (response) => {
+          let result;
+          try {
+            result = await response.json();
+          } catch {
+            throw new Error(`Unexpected server response (${response.status}).`);
+          }
+          if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`);
+          return result;
+        });
+      }
+
+      function makeBadge(label) {
+        if (!label) return null;
+        const badge = document.createElement("span");
+        badge.className = `chat-badge${label === "Owner" ? " owner" : label === "MEMBER" ? " member" : ""}`;
+        badge.textContent = label === "Owner" ? label : `(${label})`;
+        return badge;
+      }
+
+      function createChatAvatar(user, className = "chat-avatar") {
+        const avatar = document.createElement("div");
+        avatar.className = className;
+        avatar.textContent = (user.nickname || user.username || "?").slice(0, 1).toUpperCase();
+        avatar.setAttribute("aria-hidden", "true");
+        return avatar;
+      }
+
+      function updateChatAccount(user) {
+        chatUser = { ...chatUser, ...user };
+        const myProfileButton = document.querySelector("#chat-account-profile");
+        myProfileButton.hidden = false;
+        document.querySelector("#chat-sign-out").hidden = false;
+      }
+
+      function addChatMessage(message) {
+        const article = document.createElement("article");
+        article.className = `chat-message${message.senderId === chatUser.id ? " mine" : ""}`;
+
+        const metadata = document.createElement("div");
+        metadata.className = "chat-message-meta";
+        const nickname = document.createElement("button");
+        nickname.className = "chat-profile-link";
+        nickname.type = "button";
+        const senderName = document.createElement("span");
+        senderName.textContent = message.senderNickname;
+        nickname.append(createChatAvatar({ nickname: message.senderNickname }, "chat-avatar chat-avatar-mini"), senderName);
+        nickname.addEventListener("click", () => openProfile(message.senderId));
+        metadata.append(nickname);
+        const badge = makeBadge(message.senderBadge);
+        if (badge) metadata.append(badge);
+        const time = document.createElement("time");
+        time.dateTime = new Date(message.timestamp).toISOString();
+        time.textContent = new Date(message.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        metadata.append(time);
+
+        const body = document.createElement("div");
+        body.className = "chat-message-body";
+        body.textContent = message.body;
+        article.append(metadata, body);
+        chatMessages.append(article);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function isActiveConversation(message) {
+        if (selectedConversation.room === "general") return message.room === "general";
+        return message.room === "dm" && (
+          (message.senderId === chatUser.id && message.recipientId === selectedConversation.peerId)
+          || (message.recipientId === chatUser.id && message.senderId === selectedConversation.peerId)
+        );
+      }
+
+      function sendChatCommand(command) {
+        if (chatSocket?.readyState === WebSocket.OPEN) {
+          chatSocket.send(JSON.stringify(command));
+        }
+      }
+
+      function subscribeToConversation() {
+        chatMessages.replaceChildren();
+        sendChatCommand({
+          type: "subscribe",
+          room: selectedConversation.room,
+          peerId: selectedConversation.peerId,
+        });
+      }
+
+      function selectDirectMessage(person) {
+        selectedConversation = { room: "dm", peerId: person.id };
+        document.querySelector("#chat-room-title").textContent = `@${person.nickname}`;
+        renderChatLists();
+        subscribeToConversation();
+      }
+
+      function renderChatPeople(container, people, { onlineList = false } = {}) {
+        container.replaceChildren();
+        const visiblePeople = people.filter((person) => person.id !== chatUser.id);
+        if (visiblePeople.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "chat-empty-list";
+          empty.textContent = onlineList ? "No one else is online." : "No conversations yet.";
+          container.append(empty);
+          return;
+        }
+
+        for (const person of visiblePeople) {
+          const row = document.createElement("div");
+          row.className = `chat-person-row${person.online ? "" : " offline"}`;
+          const dot = document.createElement("span");
+          dot.className = "chat-online-dot";
+          dot.setAttribute("aria-hidden", "true");
+          const profileButton = document.createElement("button");
+          profileButton.className = "chat-profile-button";
+          profileButton.type = "button";
+          profileButton.setAttribute("aria-current", selectedConversation.room === "dm" && selectedConversation.peerId === person.id ? "page" : "false");
+          profileButton.append(createChatAvatar(person, "chat-avatar chat-avatar-mini"));
+          const nickname = document.createElement("span");
+          nickname.className = "chat-person-name";
+          nickname.textContent = person.nickname;
+          profileButton.append(nickname);
+          const badge = makeBadge(person.badge);
+          if (badge) profileButton.append(badge);
+          profileButton.addEventListener("click", () => openProfile(person.id));
+          const messageButton = document.createElement("button");
+          messageButton.className = "chat-dm-button";
+          messageButton.type = "button";
+          messageButton.setAttribute("aria-label", `Message ${person.nickname}`);
+          messageButton.title = `Message ${person.nickname}`;
+          messageButton.textContent = "↗";
+          messageButton.addEventListener("click", () => selectDirectMessage(person));
+          row.append(dot, profileButton, messageButton);
+          container.append(row);
+        }
+      }
+
+      function renderChatLists() {
+        const onlineIds = new Set(onlineChatUsers.map((user) => user.id));
+        const availableUsers = onlineChatUsers
+          .filter((user) => user.id !== chatUser.id)
+          .map((user) => ({ ...user, online: true }));
+        renderChatPeople(document.querySelector("#chat-users"), availableUsers, { onlineList: true });
+        const contacts = chatContacts.map((contact) => ({
+          ...contact,
+          online: onlineIds.has(contact.id),
+        }));
+        renderChatPeople(document.querySelector("#chat-contacts"), contacts);
+        document.querySelector("#chat-general").setAttribute("aria-current", selectedConversation.room === "general" ? "page" : "false");
+      }
+
+      function handleChatEvent(event) {
+        let payload;
+        try {
+          payload = JSON.parse(event.data);
+        } catch {
+          chatConnectionStatus.textContent = "Invalid server response";
+          return;
+        }
+
+        if (payload.type === "ready") {
+          showChatApplication(payload.user);
+          onlineChatUsers = payload.users;
+          chatContacts = payload.contacts;
+          renderChatLists();
+          subscribeToConversation();
+        } else if (payload.type === "presence") {
+          onlineChatUsers = payload.users;
+          renderChatLists();
+        } else if (payload.type === "contacts") {
+          chatContacts = payload.contacts;
+          renderChatLists();
+        } else if (payload.type === "history") {
+          const matches = selectedConversation.room === payload.room
+            && (payload.room === "general" || selectedConversation.peerId === payload.peerId);
+          if (!matches) return;
+          chatMessages.replaceChildren();
+          if (payload.messages.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "chat-empty-list";
+            empty.textContent = "No messages yet. Start the conversation.";
+            chatMessages.append(empty);
+          } else {
+            payload.messages.forEach(addChatMessage);
+          }
+        } else if (payload.type === "message" && isActiveConversation(payload.message)) {
+          addChatMessage(payload.message);
+        } else if (payload.type === "error") {
+          chatError.textContent = payload.message;
+        }
+      }
+
+      function connectChatSocket() {
+        if (!chatShouldConnect || chatSocket) return;
+        chatConnectionStatus.textContent = "Connecting…";
+        const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+        const socket = new WebSocket(`${protocol}//${location.host}/chat/ws`);
+        chatSocket = socket;
+        socket.addEventListener("open", () => {
+          if (chatSocket === socket) chatConnectionStatus.textContent = "Connected";
+        });
+        socket.addEventListener("message", handleChatEvent);
+        socket.addEventListener("error", () => {
+          if (chatSocket === socket) chatConnectionStatus.textContent = "Connection error";
+        });
+        socket.addEventListener("close", () => {
+          if (chatSocket !== socket) return;
+          chatSocket = null;
+          if (!chatShouldConnect) return;
+          chatConnectionStatus.textContent = "Reconnecting…";
+          setTimeout(connectChatSocket, 2000);
+        });
+      }
+
+      async function openProfile(userId) {
+        profileDialog.showModal();
+        profileError.textContent = "";
+        profileContent.replaceChildren();
+        const loading = document.createElement("p");
+        loading.textContent = "Loading profile…";
+        profileContent.append(loading);
+        try {
+          const { profile } = await requestJson(`/api/chat/users/${encodeURIComponent(userId)}`, { cache: "no-store" });
+          profileContent.replaceChildren();
+          profileContent.append(createChatAvatar(profile));
+          const username = document.createElement("h3");
+          username.textContent = profile.username;
+          const handle = document.createElement("p");
+          handle.className = "chat-profile-handle";
+          handle.textContent = `@${profile.username}`;
+          const badges = document.createElement("div");
+          badges.className = "chat-profile-badges";
+          const badge = makeBadge(profile.badge);
+          if (badge) badges.append(badge);
+          const joined = document.createElement("p");
+          joined.className = "chat-profile-joined";
+          joined.textContent = `Member since ${new Date(profile.createdAt).toLocaleDateString()}`;
+          profileContent.append(username, handle, badges, joined);
+        } catch (reason) {
+          profileContent.replaceChildren();
+          profileError.textContent = `Could not load profile: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+      }
+
+      function showChatApplication(user) {
+        updateChatAccount(user);
+        chatAuth.hidden = true;
+        chatDevLoginWrap.hidden = true;
+        chatApp.hidden = false;
+        chatError.textContent = "";
+        chatShouldConnect = true;
+        connectChatSocket();
+      }
+
+      function showAuthForm(mode, requiresAccount = false) {
+        chatUser = null;
+        chatAuth.hidden = false;
+        chatDevLoginWrap.hidden = !devLoginAvailable;
+        chatApp.hidden = true;
+        chatError.textContent = "";
+        document.querySelector("#chat-account-profile").hidden = true;
+        document.querySelector("#chat-sign-out").hidden = true;
+        document.querySelector("#chat-legacy-notice").hidden = !requiresAccount;
+        document.querySelector("#chat-login-mode").hidden = requiresAccount;
+        document.querySelector("#chat-register-mode").hidden = requiresAccount;
+        setAuthMode(mode);
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const registering = mode === "register";
+        const confirmWrap = document.querySelector("#chat-password-confirm-wrap");
+        const confirmInput = document.querySelector("#chat-password-confirm");
+        confirmWrap.hidden = !registering;
+        confirmInput.disabled = !registering;
+        confirmInput.required = registering;
+        document.querySelector("#chat-password").autocomplete = registering ? "new-password" : "current-password";
+        document.querySelector("#chat-auth-submit").textContent = registering ? "Create account" : "Sign in";
+        document.querySelector("#chat-login-mode").setAttribute("aria-selected", String(!registering));
+        document.querySelector("#chat-register-mode").setAttribute("aria-selected", String(registering));
+        document.querySelector("#chat-auth").hidden = false;
+        chatApp.hidden = true;
+      }
+
+      async function openChat() {
+        if (!chatDialog.open) chatDialog.showModal();
+        chatError.textContent = "";
+        if (chatUser) {
+          chatShouldConnect = true;
+          connectChatSocket();
+          return;
+        }
+        try {
+          const devLoginResponse = await fetch("/api/chat/dev-login", { cache: "no-store" });
+          if (devLoginResponse.ok) {
+            const result = await devLoginResponse.json();
+            devLoginAvailable = Boolean(result.enabled);
+          } else if (devLoginResponse.status === 404) {
+            devLoginAvailable = false;
+          } else {
+            throw new Error(`Developer login check failed (${devLoginResponse.status}).`);
+          }
+
+          const response = await fetch("/api/chat/session", { cache: "no-store" });
+          if (response.ok) {
+            const result = await response.json();
+            if (result.requiresAccount) {
+              showAuthForm("register", true);
+            } else {
+              showChatApplication(result.user);
+            }
+          } else if (response.status === 401) {
+            showAuthForm("login");
+          } else {
+            throw new Error(`Account check failed (${response.status}).`);
+          }
+        } catch (reason) {
+          chatError.textContent = `Could not connect to chat: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+      }
+
+      document.querySelector("#open-chat").addEventListener("click", openChat);
+      chatDevLoginButton.addEventListener("click", async () => {
+        chatError.textContent = "";
+        chatDevLoginButton.disabled = true;
+        try {
+          const result = await requestJson("/api/chat/dev-login", { method: "POST" });
+          showChatApplication(result.user);
+        } catch (reason) {
+          chatError.textContent = reason instanceof Error ? reason.message : String(reason);
+        } finally {
+          chatDevLoginButton.disabled = false;
+        }
+      });
+      document.querySelector("#chat-login-mode").addEventListener("click", () => setAuthMode("login"));
+      document.querySelector("#chat-register-mode").addEventListener("click", () => setAuthMode("register"));
+      document.querySelector("#chat-account-profile").addEventListener("click", () => openProfile(chatUser.id));
+      document.querySelector("#chat-general").addEventListener("click", () => {
+        selectedConversation = { room: "general" };
+        document.querySelector("#chat-room-title").textContent = "# General";
+        renderChatLists();
+        subscribeToConversation();
+      });
+
+      chatAuthForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        chatError.textContent = "";
+        const submitButton = document.querySelector("#chat-auth-submit");
+        const username = document.querySelector("#chat-username").value.trim();
+        const password = document.querySelector("#chat-password").value;
+        const passwordConfirm = document.querySelector("#chat-password-confirm").value;
+        if (authMode === "register" && password !== passwordConfirm) {
+          chatError.textContent = "The passwords do not match.";
+          return;
+        }
+        submitButton.disabled = true;
+        try {
+          const result = await requestJson(
+            authMode === "register" ? "/api/chat/register" : "/api/chat/login",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ username, password }),
+            },
+          );
+          chatAuthForm.reset();
+          showChatApplication(result.user);
+        } catch (reason) {
+          chatError.textContent = reason instanceof Error ? reason.message : String(reason);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      document.querySelector("#chat-sign-out").addEventListener("click", async () => {
+        chatError.textContent = "";
+        try {
+          await requestJson("/api/chat/logout", { method: "POST" });
+          chatShouldConnect = false;
+          chatSocket?.close(1000, "Signed out");
+          chatSocket = null;
+          showAuthForm("login");
+        } catch (reason) {
+          chatError.textContent = `Could not sign out: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+      });
+
+      document.querySelector("#chat-send").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const body = chatMessageInput.value.trim();
+        if (!body) return;
+        if (chatSocket?.readyState !== WebSocket.OPEN) {
+          chatError.textContent = "Chat is reconnecting. Please try sending again.";
+          return;
+        }
+        chatSocket.send(JSON.stringify({
+          type: "send",
+          room: selectedConversation.room,
+          peerId: selectedConversation.peerId,
+          body,
+        }));
+        chatMessageInput.value = "";
+        chatError.textContent = "";
+      });
+
+      chatDialog.addEventListener("close", () => {
+        chatShouldConnect = false;
+        chatSocket?.close(1000, "Chat closed");
+        chatSocket = null;
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (!proxyView.hidden && event.altKey && event.key === "ArrowLeft") {
+          event.preventDefault();
+          scramjetFrame?.back();
+          return;
+        }
+        if (!proxyView.hidden && event.altKey && event.key === "ArrowRight") {
+          event.preventDefault();
+          scramjetFrame?.forward();
+          return;
+        }
+        if (!proxyView.hidden && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r") {
+          event.preventDefault();
+          scramjetFrame?.reload();
+          return;
+        }
+        if (event.key === "/" && !gamesDialog.open && !document.querySelector("#cloud-dialog").open && !chatDialog.open && document.activeElement !== browserAddress) {
+          event.preventDefault();
+          browserAddress.focus();
+        }
+      });
+    </script>
+    <script src="/dev-refresh.js"></script>
+  </body>
+</html>

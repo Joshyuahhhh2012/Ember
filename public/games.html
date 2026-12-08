@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ember Games</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        transition: opacity .18s ease, background-color .2s ease, color .2s ease, border-color .2s ease;
+      }
+
+      @keyframes games-fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background: #11131a;
+        color: #f5f6fa;
+        font: 14px/1.5 system-ui, sans-serif;
+        animation: games-fade-in .28s ease-out both;
+      }
+
+      button:not(:disabled):hover,
+      a:hover { opacity: .84; }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 1;
+        display: flex;
+        width: 72px;
+        flex-direction: column;
+        gap: 8px;
+        overflow: auto;
+        padding: 14px 11px;
+        background: rgba(28, 31, 41, .78);
+        border-right: 1px solid rgba(255, 255, 255, .1);
+        backdrop-filter: blur(24px) saturate(155%);
+        -webkit-backdrop-filter: blur(24px) saturate(155%);
+        scrollbar-width: thin;
+      }
+      .main-content { max-width: 1240px; margin-left: 72px; padding: 34px clamp(18px, 4vw, 54px) 60px; }
+      .page-heading { max-width: 1100px; margin: 0 auto 30px; text-align: left; }
+      h1 { margin: 0 0 7px; font-size: clamp(30px, 5vw, 42px); letter-spacing: -.045em; }
+      .page-heading input {
+        width: min(100%, 520px);
+        padding: 13px 16px;
+        border: 1px solid rgba(255, 255, 255, .15);
+        border-radius: 15px;
+        outline: 0;
+        background: rgba(255, 255, 255, .08);
+        color: #f5f6fa;
+        font: inherit;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, .17);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      #catalog-status { min-height: 18px; color: #a8adba; font-size: 12px; }
+      #sections-container { max-width: 1100px; margin: auto; }
+      .letter-section { margin: 0 0 32px; }
+      .letter-section.empty { display: none; }
+      .letter-header {
+        margin-bottom: 13px;
+        padding-bottom: 9px;
+        border-bottom: 1px solid rgba(255, 255, 255, .1);
+        color: #c7ccda;
+        font-size: 13px;
+        font-weight: 750;
+        letter-spacing: .12em;
+      }
+      .buttons-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+        align-items: stretch;
+        gap: 14px;
+      }
+      .game-card {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        aspect-ratio: 1;
+        overflow: hidden;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, .14);
+        border-radius: 14px;
+        background:
+          radial-gradient(circle at 20% 12%, rgba(255, 107, 94, .28), transparent 50%),
+          linear-gradient(145deg, #343a4b, #151720 78%);
+        box-shadow: 0 7px 20px rgba(0, 0, 0, .2);
+        color: #f5f6fa;
+        cursor: pointer;
+        font: inherit;
+        text-align: left;
+        transition: opacity .18s ease, border-color .2s, transform .2s, box-shadow .2s;
+        animation: games-fade-in .2s ease-out both;
+      }
+      .game-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 107, 94, .52);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, .3);
+      }
+      .game-card img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .game-card::after {
+        position: absolute;
+        inset: 28% 0 0;
+        background: linear-gradient(transparent, rgba(10, 8, 8, .92));
+        content: "";
+      }
+      .game-card-title {
+        position: absolute;
+        z-index: 1;
+        right: 11px;
+        bottom: 10px;
+        left: 11px;
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 13px;
+        font-weight: 750;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .game-card-fallback {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: rgba(255, 223, 201, .8);
+        font-size: clamp(28px, 5vw, 48px);
+        font-weight: 850;
+        letter-spacing: -.06em;
+        text-transform: uppercase;
+      }
+      .game-card img[hidden] { display: none; }
+      .game-card[hidden] { display: none; }
+      .sidebar-btn {
+        min-height: 42px;
+        padding: 8px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #a89489;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+      }
+      .sidebar-btn:hover:not(.empty) { background: #46261c; color: #ffb078; }
+      .sidebar-btn.empty { opacity: .25; cursor: default; }
+      .game-player {
+        position: fixed;
+        z-index: 2;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        background: #100d0d;
+      }
+      .game-player[hidden] { display: none; }
+      .game-player:not([hidden]),
+      #game-frame { animation: games-fade-in .2s ease-out both; }
+      .game-player-header {
+        display: flex;
+        min-height: 52px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 8px 14px;
+        border-bottom: 1px solid #39251e;
+        background: #1b1513;
+      }
+      #game-status { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .game-player-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+      .game-player-actions button {
+        flex: 0 0 auto;
+        padding: 8px 13px;
+        border: 1px solid #503326;
+        border-radius: 9px;
+        background: #46261c;
+        color: #fff7f0;
+        cursor: pointer;
+      }
+      .game-player-actions button:hover:not(:disabled) { background: #663421; }
+      .game-player-actions button:disabled { opacity: .48; cursor: default; }
+      #game-frame {
+        width: 100%;
+        flex: 1;
+        border: 0;
+        background: #100d0d;
+      }
+      :focus-visible { outline: 2px solid #ffab76; outline-offset: 3px; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: .01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: .01ms !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .sidebar { width: 52px; padding: 9px 5px; }
+        .main-content { margin-left: 52px; padding: 24px 12px 42px; }
+        .buttons-container { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 9px; }
+        .game-card { border-radius: 11px; }
+        .game-card-title { right: 8px; bottom: 8px; left: 8px; font-size: 11px; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="sidebar" id="sidebar" aria-label="Game categories"></nav>
+    <main class="main-content">
+      <header class="page-heading">
+        <input id="searchInput" type="search" placeholder="Search games..." aria-label="Search games">
+        <p id="catalog-status" role="status" aria-live="polite"></p>
+      </header>
+      <div id="sections-container"></div>
+    </main>
+    <section id="game-player" class="game-player" aria-label="Game player" hidden>
+      <header class="game-player-header">
+        <span id="game-status" role="status" aria-live="polite"></span>
+        <div class="game-player-actions">
+          <button id="game-fullscreen" type="button" disabled aria-label="Fullscreen game">Fullscreen</button>
+          <button id="close-game" type="button">Back to games</button>
+        </div>
+      </header>
+      <iframe id="game-frame" title="Selected game" sandbox="allow-scripts allow-forms allow-pointer-lock"
+        allow="fullscreen; gamepad; pointer-lock" allowfullscreen referrerpolicy="no-referrer"></iframe>
+    </section>
+    <script src="https://cdn.jsdelivr.net/gh/Nethywy-ui/ugs-singlefile@main/games.js"></script>
+    <script>
+      const gamePlayer = document.querySelector("#game-player");
+      const gameFrame = document.querySelector("#game-frame");
+      const gameStatus = document.querySelector("#game-status");
+      const fullscreenButton = document.querySelector("#game-fullscreen");
+      const catalogStatus = document.querySelector("#catalog-status");
+      const searchInput = document.querySelector("#searchInput");
+      let activeGameRequest = 0;
+
+      function normalizeTitle(value) {
+        return value
+          .replace(/^cl/i, "")
+          .replace(/\.html?$/i, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+      }
+
+      function formatTitle(value) {
+        return value
+          .replace(/^cl/i, "")
+          .replace(/\.html?$/i, "")
+          .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+          .replace(/[_-]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function showMatchingGames() {
+        const query = searchInput.value.trim().toLowerCase();
+        for (const section of document.querySelectorAll(".letter-section")) {
+          let visibleCards = 0;
+          for (const card of section.querySelectorAll(".game-card")) {
+            const matches = card.dataset.search.includes(query);
+            card.hidden = !matches;
+            if (matches) visibleCards += 1;
+          }
+          section.hidden = visibleCards === 0;
+        }
+      }
+
+      async function buildGameCards() {
+        const originalButtons = [...document.querySelectorAll('input[type="button"]')];
+        if (originalButtons.length === 0) {
+          catalogStatus.textContent = "The game catalog did not load. Refresh to try again.";
+          return;
+        }
+
+        let coverByTitle = new Map();
+        try {
+          const response = await fetch("/gn-math-cover-map.json", { cache: "force-cache" });
+          if (!response.ok) throw new Error(`Cover catalog request failed (${response.status}).`);
+          const coverCatalog = await response.json();
+          coverByTitle = new Map(coverCatalog.map((game) => [normalizeTitle(game.name), game]));
+        } catch (reason) {
+          catalogStatus.textContent = `Game covers are unavailable: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+
+        for (const original of originalButtons) {
+          const file = original.value;
+          const key = normalizeTitle(file);
+          const match = coverByTitle.get(key);
+          const title = match?.name || formatTitle(file);
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "game-card";
+          card.dataset.gameFile = file;
+          card.dataset.gameTitle = title;
+          card.dataset.search = `${title} ${file}`.toLowerCase();
+          card.setAttribute("aria-label", `Play ${title}`);
+
+          const fallback = document.createElement("span");
+          fallback.className = "game-card-fallback";
+          fallback.setAttribute("aria-hidden", "true");
+          fallback.textContent = title.trim().slice(0, 2);
+          card.append(fallback);
+
+          if (match) {
+            const cover = document.createElement("img");
+            cover.src = `https://raw.githubusercontent.com/gn-math/covers/main/${match.coverId}.png`;
+            cover.alt = "";
+            cover.loading = "lazy";
+            cover.decoding = "async";
+            cover.addEventListener("error", () => {
+              cover.remove();
+            }, { once: true });
+            card.append(cover);
+          }
+
+          const titleLabel = document.createElement("span");
+          titleLabel.className = "game-card-title";
+          titleLabel.textContent = title;
+          card.append(titleLabel);
+          original.replaceWith(card);
+        }
+        showMatchingGames();
+      }
+
+      searchInput.addEventListener("input", showMatchingGames);
+      void buildGameCards();
+
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest(".game-card");
+        if (!button) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const requestId = ++activeGameRequest;
+        const gameFile = button.dataset.gameFile;
+        const file = gameFile.includes(".") && gameFile.lastIndexOf(".") > 0
+          ? gameFile
+          : `${gameFile}.html`;
+        gamePlayer.hidden = false;
+        gameFrame.srcdoc = "";
+        fullscreenButton.disabled = true;
+        gameStatus.textContent = `Loading ${button.dataset.gameTitle}...`;
+
+        try {
+          const fileUrl = `https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/${encodeURIComponent(file)}`;
+          const response = await fetch(fileUrl);
+          if (!response.ok) throw new Error(`Game download failed (${response.status}).`);
+
+          const source = await response.text();
+          if (requestId !== activeGameRequest) return;
+          const gameDocument = new DOMParser().parseFromString(source, "text/html");
+          const base = document.createElement("base");
+          base.href = "https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/";
+          gameDocument.head.prepend(base);
+          gameFrame.srcdoc = `<!doctype html>${gameDocument.documentElement.outerHTML}`;
+          gameStatus.textContent = button.getAttribute("aria-label").replace(/^Play /, "");
+          fullscreenButton.disabled = false;
+        } catch (reason) {
+          if (requestId !== activeGameRequest) return;
+          gameStatus.textContent = `Could not load ${button.value}: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+      }, true);
+
+      fullscreenButton.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement === gameFrame) {
+            await document.exitFullscreen();
+          } else {
+            await gameFrame.requestFullscreen();
+          }
+        } catch (reason) {
+          gameStatus.textContent = `Could not change fullscreen: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        const isFullscreen = document.fullscreenElement === gameFrame;
+        fullscreenButton.textContent = isFullscreen ? "Exit fullscreen" : "Fullscreen";
+        fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Fullscreen game");
+      });
+
+      document.querySelector("#close-game").addEventListener("click", async () => {
+        activeGameRequest += 1;
+        if (document.fullscreenElement === gameFrame) await document.exitFullscreen();
+        gameFrame.srcdoc = "";
+        fullscreenButton.disabled = true;
+        gamePlayer.hidden = true;
+      });
+    </script>
+  </body>
+</html>

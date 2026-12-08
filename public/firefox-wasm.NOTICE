@@ -1,0 +1,11 @@
+Ember VM is based on the Firefox WASM Chrome demo release v0.0.1.
+Source: https://github.com/HeyPuter/firefox-wasm/tree/v0.0.1
+Release archive: https://github.com/HeyPuter/firefox-wasm/releases/tag/v0.0.1
+License: Mozilla Public License 2.0; see LICENSE in this directory.
+
+The bundled runtime is rebranded with Ember's logo and Ember VM product name.
+The first-run tab opens about:home, and the browser chrome's product branding is
+overridden at runtime. The Puter-branded networking flag is disabled so Ember
+VM uses Ember's same-origin Wisp endpoint instead of contacting a third-party
+Wisp service. The setup script verifies the upstream release SHA-256 digest
+before applying these local changes.

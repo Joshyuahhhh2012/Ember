@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="ember-logo-title">
+  <title id="ember-logo-title">Ember</title>
+  <path fill="#ff453a" d="M34 3c3 15-10 18-7 29 2-5 6-7 9-12 9 10 16 17 12 28-3 9-11 13-19 13C17 61 8 53 8 41c0-10 6-17 14-24-1 9 2 11 4 13C24 19 34 15 34 3Z"/>
+  <path fill="#ff8a80" d="M34 34c5 7 9 10 6 17-2 4-5 6-9 6-5 0-9-4-9-9 0-4 3-7 6-10 0 4 2 6 3 6 0-4 1-7 3-10Z"/>
+</svg>
