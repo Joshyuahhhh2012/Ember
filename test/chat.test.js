@@ -114,7 +114,7 @@ test("browser settings, VM launcher, game covers, and Epoxy assets are served", 
 
     const logo = await fetch(`${origin}/ember-logo.svg`);
     assert.equal(logo.status, 200);
-    assert.match(await logo.text(), /fill="#ff453a"/);
+    assert.match(await logo.text(), /fill="url\(#ember-outer\)"/);
 
     const firefoxWasm = await fetch(`${origin}/firefox-wasm/`);
     assert.match(firefoxWasm.headers.get("cross-origin-opener-policy"), /same-origin/);
