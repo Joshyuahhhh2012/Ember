@@ -58,6 +58,11 @@ export function createEmberServer() {
     });
     next();
   });
+  // The games page runs in a sandboxed iframe (opaque origin), so its fetch of the cover map needs CORS.
+  app.get("/gn-math-cover-map.json", (_request, response, next) => {
+    response.set("Access-Control-Allow-Origin", "*");
+    next();
+  });
   app.use(express.static(publicPath));
   app.get("/firefox-wasm/", (_request, response) => {
     response.status(503).type("html").send(

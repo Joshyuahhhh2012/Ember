@@ -88,8 +88,8 @@
         border: 1px solid rgba(255, 255, 255, .14);
         border-radius: 14px;
         background:
-          radial-gradient(circle at 20% 12%, rgba(255, 107, 94, .28), transparent 50%),
-          linear-gradient(145deg, #343a4b, #151720 78%);
+          radial-gradient(circle at 25% 15%, hsla(calc(8 + var(--cover-hue, 0)), 95%, 55%, .55), transparent 55%),
+          linear-gradient(145deg, hsl(calc(8 + var(--cover-hue, 0)), 55%, 22%), #14100f 80%);
         box-shadow: 0 7px 20px rgba(0, 0, 0, .2);
         color: #f5f6fa;
         cursor: pointer;
@@ -310,7 +310,11 @@
           const fallback = document.createElement("span");
           fallback.className = "game-card-fallback";
           fallback.setAttribute("aria-hidden", "true");
-          fallback.textContent = title.trim().slice(0, 2);
+          const words = title.trim().split(/\s+/).filter(Boolean);
+          fallback.textContent = (words.length > 1 ? words.slice(0, 2).map((word) => word[0]).join("") : title.trim().slice(0, 2)).toUpperCase();
+          let hash = 0;
+          for (const character of title) hash = (hash * 31 + character.charCodeAt(0)) % 360;
+          card.style.setProperty("--cover-hue", String(hash % 50));
           card.append(fallback);
 
           if (match) {
