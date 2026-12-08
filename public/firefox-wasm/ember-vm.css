@@ -1,0 +1,91 @@
+/* Ember browser theme for the VM launcher (overrides the bundled light styles). */
+:root {
+  color-scheme: dark;
+  --e-frame: #202124;
+  --e-panel: #35363a;
+  --e-raised: #292a2d;
+  --e-text: #e8eaed;
+  --e-muted: #9aa0a6;
+  --e-line: rgba(232, 234, 237, .14);
+  --e-fire: #ff6a1a;
+  --e-fire-hot: #ffb02e;
+  background: var(--e-frame);
+  color: var(--e-text);
+}
+body, #screen { background: var(--e-frame); color: var(--e-text); }
+#splash { background: radial-gradient(ellipse at 50% 38%, rgba(255, 106, 26, .1), transparent 60%), var(--e-frame); }
+
+.top-nav { background: rgba(32, 33, 36, .82); border-bottom: 1px solid var(--e-line); }
+.nav-brand-label, .nav-link { color: var(--e-text); }
+.nav-link { opacity: .7; }
+
+.logo-tile {
+  background: linear-gradient(180deg, #3c3d41, var(--e-panel));
+  border: 1px solid var(--e-line);
+  box-shadow: 0 0 24px rgba(255, 106, 26, .12);
+}
+.ember-tile { animation: vm-glow 3s ease-in-out infinite; }
+.logo-x { color: var(--e-muted); }
+.splash-title {
+  font-weight: 700;
+  background: linear-gradient(100deg, #ff4a14, #ff9a1f 40%, #ffd23f 55%, #ff9a1f 70%, #ff4a14);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: vm-shimmer 5s linear infinite;
+}
+.project-copy { color: var(--e-muted); }
+
+.powered-badge { border: 1px solid var(--e-line); background: var(--e-raised); color: var(--e-muted); }
+.powered-badge strong { color: var(--e-text); }
+.powered-badge:hover { border-color: var(--e-fire); background: rgba(255, 106, 26, .1); color: var(--e-fire-hot); }
+.powered-badge:hover strong { color: var(--e-fire-hot); }
+.powered-dot { background: var(--e-fire); box-shadow: 0 0 8px var(--e-fire); }
+
+.progress-track { background: var(--e-raised); }
+.progress-fill { background: linear-gradient(90deg, #e8260f, var(--e-fire), var(--e-fire-hot)); box-shadow: 0 0 10px rgba(255, 106, 26, .6); }
+.progress-meta, .splash-status { color: var(--e-muted); }
+
+.start-btn {
+  background: linear-gradient(120deg, #e8260f, #ff7a1a, #ffb02e, #ff7a1a, #e8260f);
+  background-size: 220% 100%;
+  color: #1a0a05;
+  box-shadow: 0 6px 24px rgba(255, 106, 26, .35);
+}
+.start-btn:hover:not(:disabled) { box-shadow: 0 8px 30px rgba(255, 140, 30, .55); }
+.start-btn:active:not(:disabled) { transform: scale(.96); }
+.start-btn:disabled { background: #4a2a1c; color: #b9a39a; box-shadow: none; }
+
+.advanced > summary { color: var(--e-muted); }
+.advanced > summary:hover { color: var(--e-text); }
+.option-card { border: 1px solid var(--e-line); background: var(--e-raised); color: var(--e-text); }
+.option-card:hover { border-color: var(--e-fire); }
+.option-card input[type=checkbox] { accent-color: var(--e-fire); }
+.option-copy strong, .wisp-field { color: var(--e-text); }
+.option-copy span, .wisp-copy { color: var(--e-muted); }
+.wisp-field input { border: 1px solid var(--e-line); background: var(--e-frame); color: var(--e-text); }
+.wisp-field input:focus { border-color: var(--e-fire); }
+.jspi-note { border: 1px solid #6b4a12; background: #2c2312; color: #f0c674; }
+.branding-note { border: 1px solid var(--e-line); background: var(--e-raised); color: var(--e-muted); }
+
+.phase-kicker { color: var(--e-muted); }
+.console-box { border: 1px solid var(--e-line); background: #151618; color: #c8ccd0; }
+.console-line.log { color: #c8ccd0; }
+.console-line.warn { color: #f0c674; }
+.console-line.error { color: #f28b82; }
+.console-prefix { color: var(--e-muted); }
+
+@keyframes vm-shimmer { to { background-position: 200% 50%; } }
+@keyframes vm-glow {
+  0%, 100% { box-shadow: 0 0 18px rgba(255, 106, 26, .15); }
+  50% { box-shadow: 0 0 34px rgba(255, 140, 30, .38); }
+}
+@media (prefers-reduced-motion: reduce) { .ember-tile, .splash-title { animation: none; } }
+
+/* Fire cursor */
+html, html * { cursor: url("/cursors/fire.svg") 3 2, default !important; }
+a, button, summary, label, [role="button"], input[type="checkbox"] { cursor: url("/cursors/fire-hand.svg") 15 3, pointer !important; }
+input[type="text"] { cursor: text !important; }
+#screen { cursor: default !important; }
