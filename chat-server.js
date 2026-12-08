@@ -20,6 +20,7 @@ const sessionCookie = "ember_chat_session";
 const sessionLifetimeMs = 365 * 24 * 60 * 60 * 1000;
 const dayMs = 24 * 60 * 60 * 1000;
 const messageLimit = 2000;
+const profilePictureLimit = 256 * 1024;
 const historyLimit = 100;
 const retainedMessageLimit = 20_000;
 const usernamePattern = /^[A-Za-z0-9_]{3,24}$/;
@@ -117,6 +118,7 @@ function createDatabase(dataDirectory) {
       token_hash TEXT NOT NULL UNIQUE,
       created_at INTEGER NOT NULL,
       username TEXT,
+      profile_picture TEXT,
       password_salt TEXT,
       password_hash TEXT,
       is_owner INTEGER NOT NULL DEFAULT 0
@@ -135,6 +137,7 @@ function createDatabase(dataDirectory) {
   const columns = new Set(database.prepare("PRAGMA table_info(chat_users)").all().map((column) => column.name));
   const migrations = [
     ["username", "TEXT"],
+    ["profile_picture", "TEXT"],
     ["password_salt", "TEXT"],
     ["password_hash", "TEXT"],
     ["is_owner", "INTEGER NOT NULL DEFAULT 0"],
@@ -187,6 +190,7 @@ function createMessageSelect(whereClause, limitResults = true) {
       message.room AS room,
       message.sender_id AS senderId,
       COALESCE(sender.username, sender.nickname) AS senderNickname,
+      sender.profile_picture AS senderAvatar,
       sender.created_at AS senderCreatedAt,
       sender.is_owner AS senderIsOwner,
       message.recipient_id AS recipientId,
@@ -229,6 +233,11 @@ export function createChatService({ dataDirectory } = {}) {
     UPDATE chat_users
     SET username = ?, password_salt = ?, password_hash = ?, is_owner = 1
     WHERE id = ? AND username IS NULL AND password_hash IS NULL
+  `);
+  const updateChatProfile = database.prepare(`
+    UPDATE chat_users
+    SET username = ?, nickname = ?, profile_picture = ?
+    WHERE id = ?
   `);
   const insertMessage = database.prepare(`
     INSERT INTO chat_messages (room, sender_id, recipient_id, body, created_at)
@@ -286,6 +295,7 @@ export function createChatService({ dataDirectory } = {}) {
     return {
       id: user.id,
       nickname: user.username ?? user.nickname,
+      avatarUrl: user.profile_picture ? `/api/chat/users/${encodeURIComponent(user.id)}/avatar` : null,
       badge: getBadge(user),
       isOwner: Boolean(user.is_owner),
     };
@@ -306,6 +316,9 @@ export function createChatService({ dataDirectory } = {}) {
       room: message.room,
       senderId: message.senderId,
       senderNickname: message.senderNickname,
+      senderAvatar: message.senderAvatar
+        ? `/api/chat/users/${encodeURIComponent(message.senderId)}/avatar`
+        : null,
       senderBadge: getBadge({
         is_owner: message.senderIsOwner,
         created_at: message.senderCreatedAt,
@@ -607,7 +620,7 @@ export function createChatService({ dataDirectory } = {}) {
 
   function installRoutes(app) {
     app.set("trust proxy", trustProxy);
-    app.use(express.json({ limit: "4kb", strict: true }));
+    app.use(express.json({ limit: "400kb", strict: true }));
 
     app.get("/api/chat/dev-login", (request, response) => {
       response.set("Cache-Control", "no-store");
@@ -779,6 +792,75 @@ export function createChatService({ dataDirectory } = {}) {
       const profile = getUserById.get(request.params.id);
       if (!profile || !profile.password_hash) return response.sendStatus(404);
       return response.json({ profile: toProfile(profile) });
+    });
+
+    app.get("/api/chat/users/:id/avatar", (request, response) => {
+      response.set("Cache-Control", "private, no-store");
+      if (!requireAccount(request, response)) return;
+      const profile = getUserById.get(request.params.id);
+      if (!profile?.profile_picture) return response.sendStatus(404);
+      const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(profile.profile_picture);
+      if (!match) return response.sendStatus(404);
+      const contentType = match[1] === "jpeg" ? "image/jpeg" : `image/${match[1]}`;
+      return response.set("Content-Type", contentType).send(Buffer.from(match[2], "base64"));
+    });
+
+    app.put("/api/chat/profile", (request, response) => {
+      response.set("Cache-Control", "no-store");
+      if (!requirePostOrigin(request, response)) return;
+      const currentUser = requireAccount(request, response);
+      if (!currentUser) return;
+
+      const username = typeof request.body?.username === "string" ? request.body.username.trim() : "";
+      if (!usernamePattern.test(username)) {
+        return response.status(400).json({ error: "Usernames must be 3–24 letters, numbers, or underscores." });
+      }
+      if (currentUser.is_owner && username !== currentUser.username) {
+        return response.status(403).json({ error: "The Owner username cannot be changed." });
+      }
+      if (username.toLowerCase() === "joshyuah" && !currentUser.is_owner) {
+        return response.status(409).json({ error: "That username is reserved for the Owner account." });
+      }
+
+      const avatarUrl = request.body?.avatarUrl;
+      let profilePicture = currentUser.profile_picture ?? null;
+      if (avatarUrl === null) profilePicture = null;
+      if (avatarUrl !== null && avatarUrl !== undefined) {
+        if (typeof avatarUrl !== "string") {
+          return response.status(400).json({ error: "Choose a PNG, JPEG, or WebP profile picture." });
+        }
+        const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(avatarUrl);
+        if (!match) {
+          return response.status(400).json({ error: "Choose a PNG, JPEG, or WebP profile picture." });
+        }
+        const image = Buffer.from(match[2], "base64");
+        const signatureMatches = match[1] === "png"
+          ? image.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+          : match[1] === "jpeg"
+            ? image[0] === 0xff && image[1] === 0xd8 && image[2] === 0xff
+            : image.toString("ascii", 0, 4) === "RIFF" && image.toString("ascii", 8, 12) === "WEBP";
+        if (image.length > profilePictureLimit || !signatureMatches) {
+          return response.status(400).json({ error: "Profile pictures must be valid PNG, JPEG, or WebP images under 256 KB." });
+        }
+        profilePicture = avatarUrl;
+      }
+
+      try {
+        updateChatProfile.run(username, username, profilePicture, currentUser.id);
+      } catch (reason) {
+        if (reason.code === "ERR_SQLITE_ERROR" && /UNIQUE constraint failed/i.test(reason.message)) {
+          return response.status(409).json({ error: "That username is already taken." });
+        }
+        throw reason;
+      }
+
+      const updatedUser = getUserById.get(currentUser.id);
+      for (const socket of onlineUsers.get(currentUser.id) ?? []) {
+        socket.chatUser = updatedUser;
+      }
+      broadcastPresence();
+      for (const userId of onlineUsers.keys()) sendContacts(userId);
+      return response.json({ user: toProfile(updatedUser) });
     });
 
     app.use((error, request, response, next) => {

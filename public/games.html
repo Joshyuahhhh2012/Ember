@@ -362,6 +362,25 @@
           const base = document.createElement("base");
           base.href = "https://cdn.jsdelivr.net/gh/bubbls/ugs-singlefile/UGS-Files/";
           gameDocument.head.prepend(base);
+          const pointerLockScript = gameDocument.createElement("script");
+          pointerLockScript.textContent = `
+            window.addEventListener("click", (event) => {
+              const target = event.target;
+              if (!(target instanceof Element)) return;
+              queueMicrotask(() => {
+                if (document.pointerLockElement || typeof target.requestPointerLock !== "function") return;
+                try {
+                  const request = target.requestPointerLock();
+                  if (request && typeof request.catch === "function") {
+                    request.catch((reason) => console.error("Could not lock game pointer:", reason));
+                  }
+                } catch (reason) {
+                  console.error("Could not lock game pointer:", reason);
+                }
+              });
+            }, true);
+          `;
+          gameDocument.head.append(pointerLockScript);
           gameFrame.srcdoc = `<!doctype html>${gameDocument.documentElement.outerHTML}`;
           gameStatus.textContent = button.getAttribute("aria-label").replace(/^Play /, "");
           fullscreenButton.disabled = false;

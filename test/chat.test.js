@@ -66,8 +66,10 @@ test("browser settings, VM launcher, game covers, and Epoxy assets are served", 
     const page = await fetch(origin);
     assert.equal(page.status, 200);
     const html = await page.text();
-    assert.match(html, /id="theme-select"/);
-    assert.match(html, /id="background-select"/);
+    assert.doesNotMatch(html, /id="(?:theme|background)-select"/);
+    assert.match(html, /Black background · white text/);
+    assert.match(html, /--app-bg:\s*#000/);
+    assert.match(html, /--text:\s*#fff/);
     assert.match(html, /id="proxy-source-select"/);
     assert.match(html, /id="proxy-transport-select"/);
     assert.match(html, /id="open-vm"/);
@@ -85,11 +87,21 @@ test("browser settings, VM launcher, game covers, and Epoxy assets are served", 
     assert.match(html, /@media \(prefers-reduced-motion: reduce\)/);
     assert.match(html, /\/firefox-wasm\/wisp\//);
     assert.match(html, /id="browser-home"/);
+    assert.match(html, /id="browser-tabs"[^>]*role="tablist"/);
+    assert.match(html, /createBrowserTab\(\)/);
+    assert.match(html, /page\.animate\(/);
+    assert.match(html, /chatMessageInput\.addEventListener\("keydown"/);
+    assert.match(html, /chatSendForm\.requestSubmit\(\)/);
+    assert.match(html, /\/api\/chat\/profile/);
+    assert.match(html, /profile-picture/);
+    assert.match(html, /id="home-particles"/);
+    assert.match(html, /!activeBrowserTab\.url/);
+    assert.match(html, /startParticles\(\)/);
     assert.match(html, /id="home-search-form"/);
     assert.match(html, /id="home-search-input"[^>]*autofocus/);
     assert.match(html, /homeSearchForm\.addEventListener\("submit"/);
     assert.match(html, /browserAddress\.value = homeSearchInput\.value\.trim\(\)/);
-    assert.match(html, /browserHome\.hidden = true/);
+    assert.match(html, /browserHome\.hidden = Boolean\(tab\.url\)/);
     assert.match(html, /id="proxy-frame"[^>]*hidden/);
     const homeApps = html.match(/<nav class="browser-feature-actions"[^>]*hidden[\s\S]*?<\/nav>/)?.[0] ?? "";
     assert.match(homeApps, /id="open-games"/);
@@ -124,6 +136,7 @@ test("browser settings, VM launcher, game covers, and Epoxy assets are served", 
     assert.match(gamesHtml, /prefers-reduced-motion: reduce/);
     assert.match(gamesHtml, /\.game-card\s*\{[^}]*aspect-ratio:\s*1/s);
     assert.match(gamesHtml, /raw\.githubusercontent\.com\/gn-math\/covers/);
+    assert.match(gamesHtml, /requestPointerLock/);
     const coverMap = await fetch(`${origin}/gn-math-cover-map.json`);
     assert.equal(coverMap.status, 200);
     const covers = await coverMap.json();
@@ -331,6 +344,7 @@ test("chat accounts, profiles, and messaging", async (t) => {
         migratedDatabase.prepare("PRAGMA table_info(chat_users)").all().map((column) => column.name),
       );
       assert.equal(["coins", "last_daily_reward", "equipped_decoration"].some((name) => migratedColumns.has(name)), false);
+      assert.equal(migratedColumns.has("profile_picture"), true);
       assert.equal(
         migratedDatabase.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'chat_user_decorations'").get(),
         undefined,
@@ -358,6 +372,62 @@ test("chat accounts, profiles, and messaging", async (t) => {
       const profile = (await profileResponse.json()).profile;
       assert.equal(profile.badge, "NEW");
       assert.equal(profile.password_hash, undefined);
+      assert.equal(profile.avatarUrl, null);
+
+      const unauthorizedUpdate = await fetch(`${origin}/api/chat/profile`, {
+        method: "PUT",
+        headers: {
+          Origin: origin,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username: "Alice", avatarUrl: null }),
+      });
+      assert.equal(unauthorizedUpdate.status, 401);
+
+      const duplicateName = await fetch(`${origin}/api/chat/profile`, {
+        method: "PUT",
+        headers: {
+          Origin: origin,
+          Cookie: alice.cookie,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username: "Bob", avatarUrl: null }),
+      });
+      assert.equal(duplicateName.status, 409);
+
+      const invalidAvatar = await fetch(`${origin}/api/chat/profile`, {
+        method: "PUT",
+        headers: {
+          Origin: origin,
+          Cookie: alice.cookie,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username: "Alice", avatarUrl: "data:image/svg+xml;base64,PHN2Zz4=" }),
+      });
+      assert.equal(invalidAvatar.status, 400);
+
+      const updatedProfile = await fetch(`${origin}/api/chat/profile`, {
+        method: "PUT",
+        headers: {
+          Origin: origin,
+          Cookie: alice.cookie,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: "Alice_Renamed",
+          avatarUrl: "data:image/png;base64,iVBORw0KGgo=",
+        }),
+      });
+      assert.equal(updatedProfile.status, 200);
+      const updatedUser = (await updatedProfile.json()).user;
+      assert.equal(updatedUser.username, "Alice_Renamed");
+      assert.equal(updatedUser.avatarUrl, `/api/chat/users/${alice.user.id}/avatar`);
+      const avatar = await fetch(`${origin}${updatedUser.avatarUrl}`, {
+        headers: { Cookie: alice.cookie },
+      });
+      assert.equal(avatar.status, 200);
+      assert.equal(avatar.headers.get("content-type"), "image/png");
+      assert.deepEqual(Buffer.from(await avatar.arrayBuffer()), Buffer.from("iVBORw0KGgo=", "base64"));
 
       const database = new DatabaseSync(join(dataDirectory, "chat.sqlite"));
       database.prepare("UPDATE chat_users SET created_at = ? WHERE id = ?")
@@ -372,7 +442,8 @@ test("chat accounts, profiles, and messaging", async (t) => {
     await t.test("broadcasts general chat and keeps direct messages private", async () => {
       sockets = [alice, bob, carol].map((account) => createWebSocket(account.cookie, origin));
       await Promise.all(sockets.map((socket) => once(socket, "open")));
-      await Promise.all(sockets.map((socket) => socket.waitFor((message) => message.type === "ready")));
+      const readyMessages = await Promise.all(sockets.map((socket) => socket.waitFor((message) => message.type === "ready")));
+      assert.equal(readyMessages[0].user.avatarUrl, `/api/chat/users/${alice.user.id}/avatar`);
       for (const socket of sockets) {
         const history = socket.waitFor((message) => message.type === "history" && message.room === "general");
         socket.send(JSON.stringify({ type: "subscribe", room: "general" }));
@@ -383,7 +454,10 @@ test("chat accounts, profiles, and messaging", async (t) => {
         (message) => message.type === "message" && message.message.room === "general",
       ));
       sockets[0].send(JSON.stringify({ type: "send", room: "general", body: "hello everyone" }));
-      assert.ok((await Promise.all(broadcasts)).every((message) => message.message.body === "hello everyone"));
+      const generalMessages = await Promise.all(broadcasts);
+      assert.ok(generalMessages.every((message) => message.message.body === "hello everyone"));
+      assert.equal(generalMessages[0].message.senderNickname, "Alice_Renamed");
+      assert.equal(generalMessages[0].message.senderAvatar, `/api/chat/users/${alice.user.id}/avatar`);
 
       const directMessages = sockets.slice(0, 2).map((socket) => socket.waitFor(
         (message) => message.type === "message" && message.message.room === "dm",
@@ -407,7 +481,7 @@ test("chat accounts, profiles, and messaging", async (t) => {
       server = await listen();
       origin = `http://127.0.0.1:${server.address().port}`;
       const login = await postJson(origin, "/api/chat/login", {
-        username: "Alice",
+        username: "Alice_Renamed",
         password: accountPassword,
       });
       assert.equal(login.response.status, 200);

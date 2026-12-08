@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#11131a">
+    <meta name="theme-color" content="#000000">
     <meta name="description" content="Ember — your browser for the web, games, and chat.">
     <title>Ember — Browser</title>
     <link rel="icon" href="/ember-logo.svg">
@@ -15,83 +15,21 @@
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        --app-bg: #0b0b0c;
-        --chrome: #171718;
-        --chrome-raised: #2d2d2f;
-        --surface: #111112;
-        --surface-raised: #202022;
-        --text: #f6f6f7;
-        --muted: #a5a5aa;
-        --line: rgba(255, 255, 255, .1);
-        --accent: #ff6b5e;
-        --danger: #ff9a76;
-        --tabs-background: #151516;
-        --tab-selected: #2d2d2f;
-        --tab-hover: #222224;
+        --app-bg: #000;
+        --chrome: #000;
+        --chrome-raised: #000;
+        --surface: #000;
+        --surface-raised: #000;
+        --text: #fff;
+        --muted: #fff;
+        --line: rgba(255, 255, 255, .25);
+        --accent: #fff;
+        --danger: #fff;
+        --tabs-background: #000;
+        --tab-selected: #000;
+        --tab-hover: #000;
         background: var(--app-bg);
         color: var(--text);
-      }
-
-      :root[data-theme="firefox"] {
-        --app-bg: #171a24;
-        --chrome: #202431;
-        --chrome-raised: #2b3040;
-        --surface: #171a24;
-        --surface-raised: #272b38;
-        --text: #f5f7ff;
-        --muted: #aeb5c8;
-        --line: rgba(220, 228, 255, .13);
-        --accent: #8b9cff;
-        --tabs-background: #202431;
-        --tab-selected: #2b3040;
-        --tab-hover: #252a38;
-      }
-
-      :root[data-theme="ocean"] {
-        --app-bg: #08191e;
-        --chrome: #0e2229;
-        --chrome-raised: #16323a;
-        --surface: #0b1c21;
-        --surface-raised: #153139;
-        --text: #e9fbff;
-        --muted: #9ab9bf;
-        --line: rgba(180, 236, 244, .13);
-        --accent: #56d6c5;
-        --tabs-background: #0e2229;
-        --tab-selected: #16323a;
-        --tab-hover: #122a31;
-      }
-
-      :root[data-theme="aurora"] {
-        --app-bg: #15101f;
-        --chrome: #1d172b;
-        --chrome-raised: #29213a;
-        --surface: #181323;
-        --surface-raised: #292139;
-        --text: #fbf5ff;
-        --muted: #b7a9c5;
-        --line: rgba(231, 207, 255, .14);
-        --accent: #d29aff;
-        --tabs-background: #1d172b;
-        --tab-selected: #29213a;
-        --tab-hover: #241d33;
-      }
-
-      :root[data-theme="light"] {
-        color-scheme: light;
-        --app-bg: #eef1f7;
-        --chrome: #dfe4ee;
-        --chrome-raised: #f5f7fb;
-        --surface: #f7f8fb;
-        --surface-raised: #e9edf5;
-        --text: #222738;
-        --muted: #687087;
-        --line: rgba(31, 41, 63, .15);
-        --accent: #5969d9;
-        --danger: #b42318;
-        --tabs-background: #dfe1e5;
-        --tab-selected: #fff;
-        --tab-hover: #eef0f2;
       }
 
       * {
@@ -235,21 +173,76 @@
 
       .browser-tab-strip::-webkit-scrollbar { display: none; }
 
-      .browser-tab {
+      .browser-tabs {
+        display: flex;
+        min-width: 0;
+        align-items: flex-end;
+        gap: 5px;
+      }
+
+      .browser-tab-group {
+        display: flex;
+        min-width: 0;
+        align-items: flex-end;
+        gap: 5px;
+      }
+
+      .browser-tab-item {
+        position: relative;
         display: flex;
         width: min(220px, 25vw);
         min-width: 90px;
         flex: 0 0 min(220px, 25vw);
+      }
+
+      .browser-tab {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        flex: 1;
         height: 38px;
         align-items: center;
         gap: 8px;
-        padding: 0 12px;
+        padding: 0 30px 0 12px;
         border: 0;
         border-radius: 8px 8px 0 0;
         background: var(--tab-selected);
         color: var(--text);
         font-size: 11px;
         box-shadow: inset 0 1px rgba(255, 255, 255, .055);
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .browser-tab-item:not([data-active="true"]) .browser-tab {
+        background: var(--tabs-background);
+        opacity: .7;
+      }
+
+      .browser-tab-close {
+        position: absolute;
+        top: 50%;
+        right: 5px;
+        display: grid;
+        width: 21px;
+        height: 21px;
+        transform: translateY(-50%);
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+        font-size: 15px;
+        line-height: 1;
+        opacity: .65;
+      }
+
+      .browser-tab-close:hover { background: rgba(255, 255, 255, .12); opacity: 1; }
+      .browser-tab-close[hidden] { display: none; }
+
+      .browser-tab-item[data-active="true"] {
+        animation: ember-fade-in .28s ease-out both;
       }
 
       .browser-logo {
@@ -269,11 +262,16 @@
         height: 28px;
         flex: 0 0 28px;
         margin-bottom: 2px;
-        border-radius: 9px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
         color: var(--muted);
+        appearance: none;
       }
 
-      .browser-tab-strip .proxy-home:hover { background: var(--tab-hover); color: var(--text); }
+      .browser-tab-strip .proxy-home:hover { background: transparent; color: var(--text); }
       .browser-tab-strip .proxy-home svg { width: 16px; height: 16px; }
 
       .browser-tab-spacer { flex: 1 0 6px; }
@@ -326,7 +324,7 @@
       }
 
       .proxy-toolbar button:disabled {
-        color: #66656e;
+        color: rgba(255, 255, 255, .45);
         cursor: default;
       }
 
@@ -387,13 +385,13 @@
       }
 
       #browser-address:focus-visible { outline: 0; }
-      #browser-address::selection { background: rgba(255, 145, 92, .35); }
+      #browser-address::selection { background: rgba(255, 255, 255, .25); }
 
       .browser-error {
         margin: 0;
         padding: 7px 16px;
-        background: rgba(112, 39, 29, .45);
-        color: #ffb09c;
+        background: #000;
+        color: #fff;
         font-size: 12px;
         text-align: left;
       }
@@ -411,8 +409,22 @@
       }
 
       .browser-home[hidden] { display: none; }
+      .browser-home:not([hidden]) { animation: ember-fade-in .45s ease-out both; }
+
+      #home-particles {
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      #home-particles[hidden] { display: none; }
 
       .home-content {
+        position: relative;
+        z-index: 1;
         display: flex;
         width: min(100%, 660px);
         flex-direction: column;
@@ -425,7 +437,7 @@
       .home-logo {
         width: 88px;
         height: 88px;
-        filter: drop-shadow(0 10px 32px rgba(255, 69, 58, .18));
+        filter: drop-shadow(0 10px 32px rgba(255, 255, 255, .12));
         user-select: none;
       }
 
@@ -468,6 +480,7 @@
       #home-search-input:focus-visible { outline: 0; }
 
       #proxy-frame,
+      .proxy-page-frame,
       #games-frame {
         width: 100%;
         min-height: 0;
@@ -476,7 +489,8 @@
         background: var(--app-bg);
       }
 
-      #proxy-frame[hidden] { display: none; }
+      #proxy-frame[hidden],
+      .proxy-page-frame[hidden] { display: none; }
 
       #vm-dialog[open] { display: grid; place-items: center; }
       #launch-ember-vm { width: min(320px, calc(100vw - 40px)); justify-content: center; padding: 18px 22px; }
@@ -729,7 +743,9 @@
         display: grid;
         min-height: 0;
         flex: 1;
-        grid-template-columns: 220px minmax(0, 1fr);
+        grid-template-columns: 68px 224px minmax(0, 1fr) 196px;
+        background: #000;
+        animation: ember-fade-in .28s ease-out both;
       }
 
       .chat-person-row {
@@ -739,25 +755,77 @@
         gap: 4px;
       }
 
-      .chat-sidebar {
+      .chat-server-rail {
+        display: flex;
         min-height: 0;
-        overflow: auto;
-        padding: 14px;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 10px;
         border-right: 1px solid var(--line);
-        background: rgba(255, 255, 255, .035);
+        background: #000;
+      }
+
+      .chat-server-icon {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 0;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, .09);
+        color: #fff;
+        cursor: pointer;
+        font-size: 19px;
+        font-weight: 850;
+        transition: border-radius .18s ease, background-color .18s ease, transform .18s ease;
+      }
+
+      .chat-server-icon[aria-current="page"],
+      .chat-server-icon:hover {
+        transform: translateY(-1px);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, .18);
+      }
+
+      .chat-server-divider { width: 30px; height: 1px; background: var(--line); }
+
+      .chat-sidebar {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        overflow: auto;
+        padding: 0 10px 12px;
+        border-right: 1px solid var(--line);
+        background: #000;
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
       }
 
+      .chat-workspace-heading {
+        display: flex;
+        min-height: 58px;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 0 -10px 12px;
+        padding: 0 15px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        font-weight: 750;
+      }
+
       .chat-sidebar-label {
-        margin: 18px 0 7px;
+        margin: 18px 8px 7px;
         color: var(--muted);
-        font-size: 10px;
+        font-size: 9px;
         font-weight: 750;
         letter-spacing: .13em;
       }
 
-      .chat-sidebar-label:first-of-type { margin-top: 6px; }
+      .chat-sidebar-label:first-of-type { margin-top: 0; }
 
       .chat-room-button,
       .chat-profile-button,
@@ -802,25 +870,7 @@
         color: var(--muted);
       }
 
-      .chat-badge {
-        display: inline-flex;
-        min-height: 17px;
-        align-items: center;
-        padding: 1px 6px;
-        border: 1px solid rgba(255, 176, 120, .25);
-        border-radius: 999px;
-        background: rgba(255, 151, 92, .1);
-        color: var(--accent);
-        font-size: 9px;
-        font-weight: 800;
-        letter-spacing: .04em;
-        line-height: 1;
-        white-space: nowrap;
-      }
-
-      .chat-badge.owner { border-color: rgba(255, 209, 113, .32); background: rgba(255, 190, 80, .1); color: #ffdc8a; }
-      .chat-badge.member { border-color: rgba(145, 178, 255, .24); background: rgba(123, 151, 255, .08); color: #b6c8ff; }
-      .chat-message-meta .chat-profile-link { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: var(--accent); cursor: pointer; font-size: 12px; font-weight: 750; }
+      .chat-message-meta .chat-profile-link { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: var(--text); cursor: pointer; font-size: 12px; font-weight: 750; }
       .chat-message-meta .chat-profile-link:hover { text-decoration: underline; }
 
       .chat-online-dot {
@@ -828,10 +878,10 @@
         height: 7px;
         flex: 0 0 auto;
         border-radius: 50%;
-        background: #6fd39e;
+        background: #fff;
       }
 
-      .chat-person-row.offline .chat-online-dot { background: #665c57; }
+      .chat-person-row.offline .chat-online-dot { background: rgba(255, 255, 255, .4); }
       .chat-empty-list { margin: 5px 8px; color: var(--muted); font-size: 11px; }
 
       .chat-conversation {
@@ -843,15 +893,17 @@
 
       .chat-conversation-header {
         display: flex;
-        min-height: 60px;
+        min-height: 58px;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 12px 18px;
+        padding: 12px 20px;
         border-bottom: 1px solid var(--line);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
       }
 
-      .chat-conversation-header h3 { margin: 0; font-size: 14px; }
+      .chat-conversation-header h3 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 14px; }
+      .chat-conversation-header h3 > span:first-child { color: rgba(255, 255, 255, .6); font-size: 19px; }
       .chat-connection-status { color: var(--muted); font-size: 11px; }
 
       .chat-messages {
@@ -859,34 +911,64 @@
         min-height: 0;
         flex: 1;
         flex-direction: column;
-        gap: 12px;
+        gap: 2px;
         overflow: auto;
-        padding: 18px;
+        padding: 18px 20px;
         overscroll-behavior: contain;
       }
 
-      .chat-message { max-width: min(100%, 680px); }
-      .chat-message-meta { display: flex; align-items: baseline; gap: 9px; margin-bottom: 3px; }
-      .chat-message-meta strong { color: var(--accent); font-size: 12px; }
+      .chat-message {
+        display: grid;
+        max-width: min(100%, 900px);
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 10px;
+        padding: 7px 4px;
+        border-radius: 8px;
+      }
+
+      .chat-message:hover { background: rgba(255, 255, 255, .035); }
+      .chat-message-avatar { align-self: start; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+      .chat-message-meta { display: flex; min-height: 24px; align-items: center; gap: 9px; margin-bottom: 2px; }
       .chat-message-meta time { color: var(--muted); font-size: 10px; }
       .chat-message-body { color: var(--text); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
-      .chat-message.mine .chat-message-meta strong { color: var(--accent); }
 
       .chat-compose {
         display: flex;
         align-items: flex-end;
         gap: 9px;
-        padding: 12px 16px 16px;
-        border-top: 1px solid var(--line);
+        padding: 12px 20px 18px;
       }
 
       .chat-compose textarea {
-        min-height: 42px;
+        min-height: 46px;
         max-height: 120px;
         resize: vertical;
         padding: 10px 12px;
         font-size: 13px;
       }
+
+      .chat-typing-indicator {
+        min-height: 18px;
+        margin: 0;
+        padding: 0 20px;
+        color: var(--muted);
+        font-size: 11px;
+        animation: ember-fade-in .18s ease-out both;
+      }
+
+      .chat-typing-indicator[hidden] { display: none; }
+
+      .chat-members-sidebar {
+        min-height: 0;
+        overflow: auto;
+        padding: 16px 10px;
+        border-left: 1px solid var(--line);
+        background: #000;
+      }
+
+      .chat-members-sidebar .chat-sidebar-label { margin: 3px 8px 10px; }
+      .chat-members-sidebar .chat-person-row { gap: 0; }
+      .chat-members-sidebar .chat-dm-button { display: none; }
 
       .chat-error {
         min-height: 0;
@@ -937,13 +1019,19 @@
 
       .chat-profile-content h3 { margin: 0; font-size: clamp(24px, 4vw, 38px); }
       .chat-profile-handle { margin: -8px 0 0; color: var(--muted); }
-      .chat-profile-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
       .chat-profile-joined { margin: 0; color: var(--muted); font-size: 13px; }
+      .chat-profile-form { display: grid; width: min(100%, 360px); gap: 12px; text-align: left; }
+      .chat-profile-form label { font-size: 12px; font-weight: 700; }
+      .chat-profile-form input { width: 100%; }
+      .chat-profile-form input[type="file"] { padding: 8px; }
+      .chat-profile-form button { justify-self: center; }
+      .chat-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 
       .provider-card,
       .settings-group,
       .chat-message,
       #proxy-frame,
+      .proxy-page-frame,
       #games-frame {
         animation: ember-fade-in .24s ease-out both;
       }
@@ -972,8 +1060,11 @@
 
       @media (max-width: 520px) {
         .browser-tab-strip { height: 38px; gap: 3px; padding: 4px 5px 0; }
-        .browser-tab { width: 90px; min-width: 90px; flex-basis: 90px; height: 30px; gap: 5px; padding: 0 7px; }
+        .browser-tabs { gap: 3px; }
+        .browser-tab-item { width: 90px; min-width: 90px; flex-basis: 90px; }
+        .browser-tab { height: 30px; gap: 5px; padding: 0 25px 0 7px; }
         .browser-tab span { font-size: 10px; }
+        .browser-tab-close { right: 2px; width: 19px; height: 19px; }
         .github-action, .settings-action { width: 30px; height: 30px; }
         .proxy-toolbar { gap: 2px; padding: 8px; }
         .proxy-toolbar button { width: 32px; height: 34px; }
@@ -1019,16 +1110,16 @@
     <link rel="stylesheet" href="/background-patterns.css">
   </head>
   <body>
+    <canvas id="home-particles" aria-hidden="true" hidden></canvas>
     <div class="page">
       <section id="proxy-view" class="proxy-view" aria-label="Browser window">
         <div class="browser-tab-strip" aria-label="Browser tab bar">
-          <div class="browser-tab" aria-current="page" aria-label="Ember browser tab">
-            <img class="browser-logo" src="/ember-logo.svg" alt="">
-            <span id="browser-tab-title">New Tab</span>
+          <div class="browser-tab-group">
+            <div id="browser-tabs" class="browser-tabs" role="tablist" aria-label="Browser tabs"></div>
+            <button id="proxy-home" class="proxy-home" type="button" aria-label="New tab" title="New tab">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+            </button>
           </div>
-          <button id="proxy-home" class="proxy-home" type="button" aria-label="New tab" title="New tab">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
-          </button>
           <span class="browser-tab-spacer"></span>
           <nav class="browser-feature-actions" aria-label="Apps" hidden>
             <button class="browser-feature-action" id="open-games" type="button" aria-label="Games" title="Games">
@@ -1104,31 +1195,8 @@
         </header>
         <section class="settings-content" aria-label="Browser preferences">
           <div class="settings-group">
-            <label for="theme-select">Theme</label>
-            <select id="theme-select">
-              <option value="ember">Ember</option>
-              <option value="firefox">Firefox-inspired</option>
-              <option value="ocean">Ocean</option>
-              <option value="aurora">Aurora</option>
-              <option value="light">Light</option>
-            </select>
-          </div>
-          <div class="settings-group">
-            <label for="background-select">Background pattern</label>
-            <select id="background-select">
-              <option value="none">None</option>
-              <option value="black-hexagons">Black Hexagons</option>
-              <option value="blue-strips">Blue Strips</option>
-              <option value="chess-board">Chess Board</option>
-              <option value="silent-sea">The Silent Sea</option>
-              <option value="modern-brick">Modern Brick</option>
-              <option value="gradient-animation">Gradient Background Animation</option>
-              <option value="curvy-waves">The Curvy Waves</option>
-              <option value="table-cloth">Table Cloth</option>
-              <option value="sliding-diagonals">Sliding Diagonals</option>
-              <option value="generative-art">Generative Art</option>
-              <option value="halftone">Halftone</option>
-            </select>
+            <label>Appearance</label>
+            <p>Black background · white text</p>
           </div>
           <div class="settings-group">
             <label for="proxy-source-select">Proxy source</label>
@@ -1196,7 +1264,7 @@
             <h2 id="chat-title">Chat</h2>
           </div>
           <div class="chat-header-actions">
-            <button id="chat-account-profile" class="chat-action-button" type="button" hidden>My profile</button>
+            <button id="chat-account-profile" class="chat-action-button" type="button" hidden>Edit profile</button>
             <button id="chat-sign-out" class="chat-action-button" type="button" hidden>Sign out</button>
             <button class="dialog-close" type="button" aria-label="Close chat">×</button>
           </div>
@@ -1225,25 +1293,34 @@
           </div>
         </section>
         <div id="chat-app" class="chat-app" hidden>
+          <aside class="chat-server-rail" aria-label="Chat servers">
+            <button class="chat-server-icon" type="button" aria-label="Ember server" aria-current="page">E</button>
+            <span class="chat-server-divider" aria-hidden="true"></span>
+          </aside>
           <aside class="chat-sidebar" aria-label="Chat conversations">
-            <button id="chat-general" class="chat-room-button" type="button" aria-current="page"># General</button>
-            <p class="chat-sidebar-label">ONLINE</p>
-            <div id="chat-users" class="chat-list"></div>
+            <div class="chat-workspace-heading"><span>Ember Lounge</span><span aria-hidden="true">⌄</span></div>
+            <p class="chat-sidebar-label">TEXT CHANNELS</p>
+            <button id="chat-general" class="chat-room-button" type="button" aria-current="page"><span aria-hidden="true">#</span> general</button>
             <p class="chat-sidebar-label">DIRECT MESSAGES</p>
             <div id="chat-contacts" class="chat-list"></div>
           </aside>
           <section class="chat-conversation" aria-label="Current conversation">
             <header class="chat-conversation-header">
-              <h3 id="chat-room-title"># General</h3>
+              <h3><span aria-hidden="true">#</span> <span id="chat-room-title">general</span></h3>
               <span id="chat-connection-status" class="chat-connection-status" role="status">Connecting…</span>
             </header>
             <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+            <p id="chat-typing-indicator" class="chat-typing-indicator" role="status" aria-live="polite" hidden></p>
             <form id="chat-send" class="chat-compose">
               <label class="visually-hidden" for="chat-message">Message</label>
-              <textarea id="chat-message" maxlength="2000" rows="2" placeholder="Write a message…" required></textarea>
-              <button id="chat-send-button" class="chat-primary-button" type="submit">Send</button>
+              <textarea id="chat-message" maxlength="2000" rows="2" placeholder="Write a message… (Enter to send)" aria-keyshortcuts="Enter" required></textarea>
+              <button id="chat-send-button" class="chat-primary-button" type="submit" title="Send (Enter)">Send</button>
             </form>
           </section>
+          <aside class="chat-members-sidebar" aria-label="Online members">
+            <p class="chat-sidebar-label">ONLINE — <span id="chat-online-count">0</span></p>
+            <div id="chat-users" class="chat-list"></div>
+          </aside>
         </div>
         <p id="chat-error" class="chat-error" role="status" aria-live="polite"></p>
       </div>
@@ -1267,19 +1344,20 @@
     <script src="/scramjet-utils/scramjet-utils.js"></script>
     <script>
       const proxyView = document.querySelector("#proxy-view");
-      const frame = document.querySelector("#proxy-frame");
+      const initialFrame = document.querySelector("#proxy-frame");
+      const browserTabsElement = document.querySelector("#browser-tabs");
       const browserHome = document.querySelector("#browser-home");
+      const particleCanvas = document.querySelector("#home-particles");
+      const particleContext = particleCanvas.getContext("2d");
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       const browserForm = document.querySelector("#browser-nav-form");
       const homeSearchForm = document.querySelector("#home-search-form");
       const homeSearchInput = document.querySelector("#home-search-input");
       const browserAddress = document.querySelector("#browser-address");
       const searchEngine = document.querySelector("#search-engine");
       const browserError = document.querySelector("#browser-error");
-      const browserTabTitle = document.querySelector("#browser-tab-title");
       const settingsDialog = document.querySelector("#settings-dialog");
       const settingsStatus = document.querySelector("#settings-status");
-      const themeSelect = document.querySelector("#theme-select");
-      const backgroundSelect = document.querySelector("#background-select");
       const proxySourceSelect = document.querySelector("#proxy-source-select");
       const proxyTransportSelect = document.querySelector("#proxy-transport-select");
       const address = browserAddress;
@@ -1297,25 +1375,27 @@
       const chatConnectionStatus = document.querySelector("#chat-connection-status");
       const chatMessages = document.querySelector("#chat-messages");
       const chatMessageInput = document.querySelector("#chat-message");
+      const chatSendForm = document.querySelector("#chat-send");
       const profileDialog = document.querySelector("#profile-dialog");
       const profileContent = document.querySelector("#profile-content");
       const profileError = document.querySelector("#profile-error");
       const browserApps = document.querySelector(".browser-feature-actions");
       document.querySelector(".home-content").append(browserApps);
       browserApps.hidden = false;
-      let currentTarget = "";
       let scramjetController;
-      let scramjetFrame;
       let scramjetInitialization;
+      const browserTabs = [];
+      let activeBrowserTab;
+      let nextBrowserTabId = 0;
+      let particleColor = "#000000";
+      let particles = [];
+      let particleFrame = 0;
+      let particleWidth = 0;
+      let particleHeight = 0;
+      let particleLastFrame = 0;
       const browserSettingsKey = "ember-browser-settings";
-      const validThemes = new Set(["ember", "firefox", "ocean", "aurora", "light"]);
-      const validBackgrounds = new Set([
-        "none", "black-hexagons", "blue-strips", "chess-board", "silent-sea",
-        "modern-brick", "gradient-animation", "curvy-waves", "table-cloth",
-        "sliding-diagonals", "generative-art", "halftone",
-      ]);
       const validTransports = new Set(["libcurl", "epoxy"]);
-      let browserSettings = { theme: "ember", background: "none", proxySource: "scramjet", proxyTransport: "libcurl" };
+      let browserSettings = { proxySource: "scramjet", proxyTransport: "libcurl" };
       let chatUser = null;
       let chatSocket = null;
       let chatShouldConnect = false;
@@ -1324,6 +1404,92 @@
       let selectedConversation = { room: "general" };
       let onlineChatUsers = [];
       let chatContacts = [];
+
+      function resizeParticles() {
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        particleWidth = window.innerWidth;
+        particleHeight = window.innerHeight;
+        particleCanvas.width = Math.round(particleWidth * pixelRatio);
+        particleCanvas.height = Math.round(particleHeight * pixelRatio);
+        particleContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        const particleCount = Math.min(220, Math.max(140, Math.round(particleWidth * particleHeight / 3500)));
+        particles = Array.from({ length: particleCount }, () => ({
+          x: Math.random() * particleWidth,
+          y: Math.random() * particleHeight,
+          radius: 1.2 + Math.random() * 1.2,
+          opacity: .45 + Math.random() * .3,
+          speedX: (Math.random() - .5) * .32,
+          speedY: (Math.random() - .5) * .32,
+        }));
+      }
+
+      function drawParticles(timestamp) {
+        if (!particleContext || document.hidden || reducedMotionQuery.matches) {
+          particleFrame = 0;
+          return;
+        }
+
+        const elapsed = particleLastFrame ? Math.min((timestamp - particleLastFrame) / 16.67, 2) : 1;
+        particleLastFrame = timestamp;
+        particleContext.clearRect(0, 0, particleWidth, particleHeight);
+
+        for (let index = 0; index < particles.length; index += 1) {
+          const particle = particles[index];
+          particle.x = (particle.x + particle.speedX * elapsed + particleWidth) % particleWidth;
+          particle.y = (particle.y + particle.speedY * elapsed + particleHeight) % particleHeight;
+
+          for (let otherIndex = index + 1; otherIndex < particles.length; otherIndex += 1) {
+            const other = particles[otherIndex];
+            const distance = Math.hypot(particle.x - other.x, particle.y - other.y);
+            if (distance > 120) continue;
+            particleContext.beginPath();
+            particleContext.moveTo(particle.x, particle.y);
+            particleContext.lineTo(other.x, other.y);
+            particleContext.strokeStyle = particleColor;
+            particleContext.globalAlpha = (1 - distance / 120) * .11;
+            particleContext.stroke();
+          }
+
+          particleContext.beginPath();
+          particleContext.arc(particle.x, particle.y, particle.radius + 1.6, 0, Math.PI * 2);
+          particleContext.fillStyle = "#ffffff";
+          particleContext.globalAlpha = .18;
+          particleContext.fill();
+
+          particleContext.beginPath();
+          particleContext.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+          particleContext.fillStyle = particleColor;
+          particleContext.globalAlpha = particle.opacity;
+          particleContext.fill();
+        }
+        particleContext.globalAlpha = 1;
+        particleFrame = window.requestAnimationFrame(drawParticles);
+      }
+
+      function startParticles() {
+        if (!particleContext || document.hidden || reducedMotionQuery.matches || particleFrame) return;
+        resizeParticles();
+        particleLastFrame = 0;
+        particleFrame = window.requestAnimationFrame(drawParticles);
+      }
+
+      function stopParticles() {
+        if (!particleFrame) return;
+        window.cancelAnimationFrame(particleFrame);
+        particleFrame = 0;
+        particleLastFrame = 0;
+      }
+
+      window.addEventListener("resize", () => {
+        if (!particleFrame) return;
+        resizeParticles();
+      });
+      document.addEventListener("visibilitychange", () => {
+        syncParticleVisibility();
+      });
+      reducedMotionQuery.addEventListener("change", () => {
+        syncParticleVisibility();
+      });
 
       function setSettingsStatus(message, state = "info") {
         settingsStatus.textContent = message;
@@ -1334,8 +1500,6 @@
         try {
           const stored = JSON.parse(localStorage.getItem(browserSettingsKey) || "null");
           if (!stored || typeof stored !== "object") return;
-          browserSettings.theme = validThemes.has(stored.theme) ? stored.theme : "ember";
-          browserSettings.background = validBackgrounds.has(stored.background) ? stored.background : "none";
           browserSettings.proxySource = "scramjet";
           browserSettings.proxyTransport = validTransports.has(stored.proxyTransport) ? stored.proxyTransport : "libcurl";
         } catch (reason) {
@@ -1354,28 +1518,13 @@
       }
 
       function applyBrowserSettings() {
-        document.documentElement.dataset.theme = browserSettings.theme;
-        document.documentElement.dataset.background = browserSettings.background;
-        themeSelect.value = browserSettings.theme;
-        backgroundSelect.value = browserSettings.background;
+        particleColor = "#000000";
         proxySourceSelect.value = browserSettings.proxySource;
         proxyTransportSelect.value = browserSettings.proxyTransport;
       }
 
       loadBrowserSettings();
       applyBrowserSettings();
-
-      themeSelect.addEventListener("change", () => {
-        browserSettings.theme = validThemes.has(themeSelect.value) ? themeSelect.value : "ember";
-        applyBrowserSettings();
-        if (saveBrowserSettings()) setSettingsStatus("Theme saved.");
-      });
-
-      backgroundSelect.addEventListener("change", () => {
-        browserSettings.background = validBackgrounds.has(backgroundSelect.value) ? backgroundSelect.value : "none";
-        applyBrowserSettings();
-        if (saveBrowserSettings()) setSettingsStatus("Background pattern saved.");
-      });
 
       document.querySelector("#open-settings").addEventListener("click", () => {
         if (!settingsDialog.open) settingsDialog.showModal();
@@ -1457,72 +1606,177 @@
         return template.replace("%s", encodeURIComponent(input));
       }
 
-      function updateBrowserTabTitle(url) {
+      function getBrowserTabTitle(url) {
         try {
-          browserTabTitle.textContent = new URL(url).hostname || "New Tab";
+          return new URL(url).hostname || "New Tab";
         } catch {
-          browserTabTitle.textContent = "Ember";
+          return "Ember";
         }
       }
 
-      async function initializeScramjet() {
-        if (scramjetController) return;
-        if (scramjetInitialization) return scramjetInitialization;
-        scramjetInitialization = (async () => {
-          if (!navigator.serviceWorker) {
-            throw new Error("This browser does not support service workers.");
+      function renderBrowserTabs() {
+        for (const tab of browserTabs) {
+          tab.item.dataset.active = String(tab === activeBrowserTab);
+          tab.button.setAttribute("aria-selected", String(tab === activeBrowserTab));
+          tab.button.setAttribute("aria-label", tab.title);
+          tab.titleElement.textContent = tab.title;
+          tab.closeButton.setAttribute("aria-label", `Close ${tab.title}`);
+          tab.closeButton.hidden = browserTabs.length === 1;
+        }
+      }
+
+      function syncParticleVisibility() {
+        const shouldShow = Boolean(
+          activeBrowserTab
+          && !activeBrowserTab.url
+          && !gamesDialog.open
+          && !document.hidden,
+        );
+        particleCanvas.hidden = !shouldShow;
+        if (shouldShow) startParticles();
+        else stopParticles();
+      }
+
+      function activateBrowserTab(tab) {
+        const changedTab = activeBrowserTab !== tab;
+        activeBrowserTab = tab;
+        for (const browserTab of browserTabs) {
+          browserTab.frame.hidden = browserTab !== tab || !tab.url;
+        }
+        browserHome.hidden = Boolean(tab.url);
+        browserAddress.value = tab.url;
+        homeSearchInput.value = "";
+        browserError.textContent = "";
+        renderBrowserTabs();
+        syncParticleVisibility();
+        if (changedTab && !reducedMotionQuery.matches) {
+          const page = tab.url ? tab.frame : browserHome;
+          page.animate(
+            [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "translateY(0)" }],
+            { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" },
+          );
+        }
+      }
+
+      function createBrowserTab(frame = document.createElement("iframe")) {
+        const tab = {
+          id: nextBrowserTabId++,
+          title: "New Tab",
+          url: "",
+          frame,
+          scramjetFrame: null,
+          item: document.createElement("div"),
+          button: document.createElement("button"),
+          titleElement: document.createElement("span"),
+          closeButton: document.createElement("button"),
+        };
+        if (frame !== initialFrame) {
+          frame.className = "proxy-page-frame";
+          frame.title = "Proxied web page";
+          frame.src = "about:blank";
+          frame.allow = "fullscreen; gamepad; clipboard-read; clipboard-write";
+          frame.allowFullscreen = true;
+          proxyView.append(frame);
+        }
+
+        tab.item.className = "browser-tab-item";
+        tab.button.className = "browser-tab";
+        tab.button.type = "button";
+        tab.button.setAttribute("role", "tab");
+        const logo = document.createElement("img");
+        logo.className = "browser-logo";
+        logo.src = "/ember-logo.svg";
+        logo.alt = "";
+        tab.titleElement.textContent = tab.title;
+        tab.button.append(logo, tab.titleElement);
+        tab.button.addEventListener("click", () => activateBrowserTab(tab));
+
+        tab.closeButton.className = "browser-tab-close";
+        tab.closeButton.type = "button";
+        tab.closeButton.textContent = "×";
+        tab.closeButton.addEventListener("click", () => {
+          if (browserTabs.length === 1) return;
+          const tabIndex = browserTabs.indexOf(tab);
+          tab.frame.remove();
+          tab.item.remove();
+          browserTabs.splice(tabIndex, 1);
+          if (activeBrowserTab === tab) {
+            activateBrowserTab(browserTabs[Math.min(tabIndex, browserTabs.length - 1)]);
+          } else {
+            renderBrowserTabs();
           }
+        });
+        tab.item.append(tab.button, tab.closeButton);
+        browserTabsElement.append(tab.item);
+        browserTabs.push(tab);
+        activateBrowserTab(tab);
+        return tab;
+      }
 
-          const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
-          await navigator.serviceWorker.ready;
-          const serviceworker = navigator.serviceWorker.controller || registration.active;
-          if (!serviceworker) throw new Error("Scramjet's service worker did not become available.");
+      async function initializeScramjet(tab) {
+        if (!scramjetController) {
+          if (!scramjetInitialization) {
+            scramjetInitialization = (async () => {
+              if (!navigator.serviceWorker) {
+                throw new Error("This browser does not support service workers.");
+              }
 
-          const { Controller } = window.$scramjetController;
-          scramjetController = new Controller({
-            serviceworker,
-            transport: await createProxyTransport(browserSettings.proxyTransport),
-          });
-          await scramjetController.wait();
-          scramjetFrame = scramjetController.createFrame(frame, {
+              const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+              await navigator.serviceWorker.ready;
+              const serviceworker = navigator.serviceWorker.controller || registration.active;
+              if (!serviceworker) throw new Error("Scramjet's service worker did not become available.");
+
+              const { Controller } = window.$scramjetController;
+              scramjetController = new Controller({
+                serviceworker,
+                transport: await createProxyTransport(browserSettings.proxyTransport),
+              });
+              await scramjetController.wait();
+            })();
+          }
+          try {
+            await scramjetInitialization;
+          } finally {
+            scramjetInitialization = null;
+          }
+        }
+
+        if (!tab.scramjetFrame) {
+          tab.scramjetFrame = scramjetController.createFrame(tab.frame, {
             plugins: [
               new window.$scramjetUtils.UrlWatcherPlugin((url) => {
-                currentTarget = url;
-                address.value = url;
-                browserAddress.value = url;
-                updateBrowserTabTitle(url);
+                tab.url = url;
+                tab.title = getBrowserTabTitle(url);
+                renderBrowserTabs();
+                if (activeBrowserTab === tab) browserAddress.value = url;
               }),
             ],
           });
-        })();
-        try {
-          await scramjetInitialization;
-        } finally {
-          scramjetInitialization = null;
         }
       }
 
       async function navigateTo(input) {
         error.textContent = "";
         browserError.textContent = "";
+        const tab = activeBrowserTab;
 
         try {
           const target = resolveAddress(input.trim(), searchEngine.value);
-          await initializeScramjet();
-          scramjetFrame.go(target);
-          currentTarget = target;
-          address.value = target;
-          browserAddress.value = target;
-          updateBrowserTabTitle(target);
-          browserHome.hidden = true;
-          frame.hidden = false;
-          proxyView.hidden = false;
+          await initializeScramjet(tab);
+          if (!browserTabs.includes(tab)) return;
+          tab.scramjetFrame.go(target);
+          tab.url = target;
+          tab.title = getBrowserTabTitle(target);
+          if (activeBrowserTab === tab) activateBrowserTab(tab);
+          else renderBrowserTabs();
         } catch (reason) {
           const message = `Could not start the proxy: ${reason instanceof Error ? reason.message : String(reason)}`;
           error.textContent = message;
           browserError.textContent = message;
         }
       }
+
+      createBrowserTab(initialFrame);
 
       browserForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -1536,35 +1790,28 @@
       });
 
       document.querySelector("#proxy-home").addEventListener("click", () => {
-        frame.src = "about:blank";
-        frame.hidden = true;
-        browserHome.hidden = false;
-        currentTarget = "";
-        browserAddress.value = "";
-        homeSearchInput.value = "";
-        browserError.textContent = "";
-        browserTabTitle.textContent = "New Tab";
+        createBrowserTab();
       });
 
       document.querySelector("#proxy-back").addEventListener("click", () => {
-        scramjetFrame?.back();
+        activeBrowserTab?.scramjetFrame?.back();
       });
 
       document.querySelector("#proxy-forward").addEventListener("click", () => {
-        scramjetFrame?.forward();
+        activeBrowserTab?.scramjetFrame?.forward();
       });
 
       document.querySelector("#proxy-reload").addEventListener("click", () => {
-        scramjetFrame?.reload();
+        activeBrowserTab?.scramjetFrame?.reload();
       });
 
       const fullscreenButton = document.querySelector("#proxy-fullscreen");
       fullscreenButton.addEventListener("click", async () => {
         try {
-          if (document.fullscreenElement === frame) {
+          if (document.fullscreenElement === activeBrowserTab.frame) {
             await document.exitFullscreen();
           } else {
-            await frame.requestFullscreen();
+            await activeBrowserTab.frame.requestFullscreen();
           }
         } catch (reason) {
           browserError.textContent = `Could not change fullscreen: ${reason instanceof Error ? reason.message : String(reason)}`;
@@ -1572,7 +1819,7 @@
       });
 
       document.addEventListener("fullscreenchange", () => {
-        const isFullscreen = document.fullscreenElement === frame;
+        const isFullscreen = document.fullscreenElement === activeBrowserTab.frame;
         fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
         fullscreenButton.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Fullscreen page");
         fullscreenButton.title = isFullscreen ? "Exit fullscreen" : "Fullscreen page";
@@ -1581,6 +1828,7 @@
 
       document.querySelector("#open-games").addEventListener("click", () => {
         gamesDialog.showModal();
+        syncParticleVisibility();
         if (gamesFrame.src === "about:blank") gamesFrame.src = "/games.html";
       });
 
@@ -1590,6 +1838,7 @@
 
       gamesDialog.addEventListener("close", () => {
         gamesFrame.src = "about:blank";
+        syncParticleVisibility();
       });
 
       document.querySelector("#open-cloud").addEventListener("click", () => {
@@ -1634,8 +1883,15 @@
       function createChatAvatar(user, className = "chat-avatar") {
         const avatar = document.createElement("div");
         avatar.className = className;
-        avatar.textContent = (user.nickname || user.username || "?").slice(0, 1).toUpperCase();
         avatar.setAttribute("aria-hidden", "true");
+        if (user.avatarUrl) {
+          const image = document.createElement("img");
+          image.src = user.avatarUrl;
+          image.alt = "";
+          avatar.append(image);
+        } else {
+          avatar.textContent = (user.nickname || user.username || "?").slice(0, 1).toUpperCase();
+        }
         return avatar;
       }
 
@@ -1657,7 +1913,10 @@
         nickname.type = "button";
         const senderName = document.createElement("span");
         senderName.textContent = message.senderNickname;
-        nickname.append(createChatAvatar({ nickname: message.senderNickname }, "chat-avatar chat-avatar-mini"), senderName);
+        nickname.append(createChatAvatar({
+          nickname: message.senderNickname,
+          avatarUrl: message.senderAvatar,
+        }, "chat-avatar chat-avatar-mini"), senderName);
         nickname.addEventListener("click", () => openProfile(message.senderId));
         metadata.append(nickname);
         const badge = makeBadge(message.senderBadge);
@@ -1833,12 +2092,10 @@
         try {
           const { profile } = await requestJson(`/api/chat/users/${encodeURIComponent(userId)}`, { cache: "no-store" });
           profileContent.replaceChildren();
+          const editable = chatUser?.id === userId;
           profileContent.append(createChatAvatar(profile));
           const username = document.createElement("h3");
           username.textContent = profile.username;
-          const handle = document.createElement("p");
-          handle.className = "chat-profile-handle";
-          handle.textContent = `@${profile.username}`;
           const badges = document.createElement("div");
           badges.className = "chat-profile-badges";
           const badge = makeBadge(profile.badge);
@@ -1846,10 +2103,122 @@
           const joined = document.createElement("p");
           joined.className = "chat-profile-joined";
           joined.textContent = `Member since ${new Date(profile.createdAt).toLocaleDateString()}`;
-          profileContent.append(username, handle, badges, joined);
+
+          if (editable) {
+            const form = document.createElement("form");
+            form.className = "chat-profile-form";
+            const usernameLabel = document.createElement("label");
+            usernameLabel.htmlFor = "profile-username";
+            usernameLabel.textContent = "Username";
+            const usernameInput = document.createElement("input");
+            usernameInput.id = "profile-username";
+            usernameInput.name = "username";
+            usernameInput.value = profile.username;
+            usernameInput.minLength = 3;
+            usernameInput.maxLength = 24;
+            usernameInput.pattern = "[A-Za-z0-9_]{3,24}";
+            usernameInput.required = true;
+            usernameInput.disabled = Boolean(profile.isOwner);
+
+            const pictureLabel = document.createElement("label");
+            pictureLabel.htmlFor = "profile-picture";
+            pictureLabel.textContent = "Profile picture";
+            const pictureInput = document.createElement("input");
+            pictureInput.id = "profile-picture";
+            pictureInput.type = "file";
+            pictureInput.accept = "image/png,image/jpeg,image/webp";
+            let avatarDataUrl;
+            const preview = createChatAvatar(profile);
+            const saveButton = document.createElement("button");
+            saveButton.className = "chat-primary-button";
+            saveButton.type = "submit";
+            saveButton.textContent = "Save profile";
+            form.append(usernameLabel, usernameInput);
+            if (profile.isOwner) {
+              const ownerNotice = document.createElement("small");
+              ownerNotice.textContent = "The Owner username is reserved.";
+              form.append(ownerNotice);
+            }
+            form.append(pictureLabel, pictureInput, saveButton);
+            profileContent.replaceChildren(preview, form, badges, joined);
+
+            pictureInput.addEventListener("change", async () => {
+              const file = pictureInput.files?.[0];
+              if (!file) return;
+              profileError.textContent = "";
+              try {
+                avatarDataUrl = await prepareProfilePicture(file);
+                preview.replaceChildren();
+                const image = document.createElement("img");
+                image.src = avatarDataUrl;
+                image.alt = "";
+                preview.append(image);
+              } catch (reason) {
+                profileError.textContent = `Could not use that picture: ${reason instanceof Error ? reason.message : String(reason)}`;
+                pictureInput.value = "";
+              }
+            });
+
+            form.addEventListener("submit", async (event) => {
+              event.preventDefault();
+              profileError.textContent = "";
+              saveButton.disabled = true;
+              try {
+                const result = await requestJson("/api/chat/profile", {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    username: usernameInput.value.trim(),
+                    ...(avatarDataUrl === undefined ? {} : { avatarUrl: avatarDataUrl }),
+                  }),
+                });
+                updateChatAccount(result.user);
+                onlineChatUsers = onlineChatUsers.map((person) => person.id === result.user.id
+                  ? { ...person, nickname: result.user.nickname, avatarUrl: result.user.avatarUrl }
+                  : person);
+                chatContacts = chatContacts.map((person) => person.id === result.user.id
+                  ? { ...person, nickname: result.user.nickname, avatarUrl: result.user.avatarUrl }
+                  : person);
+                renderChatLists();
+                subscribeToConversation();
+                profileDialog.close();
+              } catch (reason) {
+                profileError.textContent = `Could not save profile: ${reason instanceof Error ? reason.message : String(reason)}`;
+              } finally {
+                saveButton.disabled = false;
+              }
+            });
+          } else {
+            const handle = document.createElement("p");
+            handle.className = "chat-profile-handle";
+            handle.textContent = `@${profile.username}`;
+            profileContent.append(username, handle, badges, joined);
+          }
         } catch (reason) {
           profileContent.replaceChildren();
           profileError.textContent = `Could not load profile: ${reason instanceof Error ? reason.message : String(reason)}`;
+        }
+      }
+
+      async function prepareProfilePicture(file) {
+        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+          throw new Error("Choose a PNG, JPEG, or WebP image.");
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          throw new Error("Choose an image smaller than 10 MB.");
+        }
+        const bitmap = await createImageBitmap(file);
+        try {
+          const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Image processing is unavailable.");
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL("image/webp", .82);
+        } finally {
+          bitmap.close();
         }
       }
 
@@ -1996,7 +2365,13 @@
         }
       });
 
-      document.querySelector("#chat-send").addEventListener("submit", (event) => {
+      chatMessageInput.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+        event.preventDefault();
+        chatSendForm.requestSubmit();
+      });
+
+      chatSendForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const body = chatMessageInput.value.trim();
         if (!body) return;
@@ -2023,17 +2398,17 @@
       document.addEventListener("keydown", (event) => {
         if (!proxyView.hidden && event.altKey && event.key === "ArrowLeft") {
           event.preventDefault();
-          scramjetFrame?.back();
+          activeBrowserTab?.scramjetFrame?.back();
           return;
         }
         if (!proxyView.hidden && event.altKey && event.key === "ArrowRight") {
           event.preventDefault();
-          scramjetFrame?.forward();
+          activeBrowserTab?.scramjetFrame?.forward();
           return;
         }
         if (!proxyView.hidden && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r") {
           event.preventDefault();
-          scramjetFrame?.reload();
+          activeBrowserTab?.scramjetFrame?.reload();
           return;
         }
         if (event.key === "/" && !gamesDialog.open && !document.querySelector("#cloud-dialog").open && !chatDialog.open && document.activeElement !== browserAddress) {
