@@ -1109,6 +1109,7 @@
     </style>
     <link rel="stylesheet" href="/background-patterns.css">
     <link rel="stylesheet" href="/chrome-ui.css">
+    <link rel="stylesheet" href="/effects.css">
   </head>
   <body>
     <canvas id="home-particles" aria-hidden="true" hidden></canvas>
@@ -1174,7 +1175,8 @@
         <p id="browser-error" class="browser-error" role="status" aria-live="polite"></p>
         <main id="browser-home" class="browser-home" aria-label="Ember home">
           <div class="home-content">
-            <img class="home-logo" src="/ember-logo.svg" alt="Ember">
+            <img class="home-logo" src="/ember-logo.svg" alt="">
+            <h1 class="home-wordmark" aria-label="Ember"><span style="--i:0" aria-hidden="true">E</span><span style="--i:1" aria-hidden="true">m</span><span style="--i:2" aria-hidden="true">b</span><span style="--i:3" aria-hidden="true">e</span><span style="--i:4" aria-hidden="true">r</span></h1>
             <form id="home-search-form" class="home-search-form" role="search">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"></circle><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
               <input id="home-search-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search or enter a website" placeholder="Search or enter a website" autofocus required>

@@ -1,0 +1,9 @@
+/* Fire cursor */
+html, html * { cursor: url("/cursors/fire.svg") 3 2, default !important; }
+a, button, summary, label, select, [role="tab"], [role="button"], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], .chat-profile-link {
+  cursor: url("/cursors/fire-hand.svg") 15 3, pointer !important;
+}
+button:disabled { cursor: url("/cursors/fire.svg") 3 2, not-allowed !important; }
+input[type="text"], input[type="search"], input[type="password"], input:not([type]), textarea {
+  cursor: text !important;
+}

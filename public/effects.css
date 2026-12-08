@@ -1,0 +1,105 @@
+/* Logo, wordmark and click/fade effects. Shared by index.html and games.html. */
+@keyframes ember-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes ember-glow {
+  0%, 100% { filter: drop-shadow(0 6px 20px rgba(255, 106, 26, .35)) drop-shadow(0 0 4px rgba(255, 178, 46, .25)) brightness(1); }
+  50% { filter: drop-shadow(0 10px 36px rgba(255, 90, 20, .6)) drop-shadow(0 0 14px rgba(255, 190, 60, .5)) brightness(1.1); }
+}
+@keyframes ember-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0); }
+  18% { transform: scale(.985, 1.03) rotate(-.8deg); }
+  36% { transform: scale(1.01, .98) rotate(.6deg); }
+  57% { transform: scale(.99, 1.025) rotate(-.4deg); }
+  78% { transform: scale(1.008, .99) rotate(.7deg); }
+}
+@keyframes ember-logo-in { from { opacity: 0; transform: translateY(18px) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes ember-letter-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes ember-shimmer { to { background-position: 200% 50%; } }
+@keyframes ember-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes ember-pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes ember-burst {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.18) rotate(-4deg); filter: drop-shadow(0 0 28px rgba(255, 180, 50, .9)) brightness(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Home logo */
+.home-content > .home-logo {
+  animation: ember-logo-in .7s cubic-bezier(.2, .8, .2, 1) both, ember-float 4.5s ease-in-out .7s infinite, ember-glow 3s ease-in-out .7s infinite;
+  transform-origin: 50% 90%;
+  cursor: inherit;
+  transition: scale .25s ease;
+}
+.home-content > .home-logo:hover { scale: 1.08; }
+.home-content > .home-logo:active { animation: ember-burst .5s ease-out, ember-float 4.5s ease-in-out infinite, ember-glow 3s ease-in-out infinite; }
+
+/* Wordmark under the logo */
+.home-wordmark {
+  display: flex;
+  margin: -8px 0 -4px;
+  gap: .02em;
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  line-height: 1.1;
+  user-select: none;
+}
+.home-wordmark span {
+  display: inline-block;
+  background: linear-gradient(100deg, #ff4a14 0%, #ff9a1f 25%, #ffd23f 45%, #ff9a1f 65%, #ff4a14 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 14px rgba(255, 106, 26, .35));
+  animation: ember-letter-in .6s cubic-bezier(.2, .8, .2, 1) both, ember-shimmer 4s linear infinite;
+  animation-delay: calc(.35s + var(--i) * .07s), calc(.35s + var(--i) * .07s);
+  transition: transform .2s ease, filter .2s ease;
+}
+.home-wordmark:hover span { transform: translateY(-3px); filter: drop-shadow(0 4px 18px rgba(255, 150, 40, .7)); }
+.home-wordmark:hover span:nth-child(2) { transition-delay: .03s; }
+.home-wordmark:hover span:nth-child(3) { transition-delay: .06s; }
+.home-wordmark:hover span:nth-child(4) { transition-delay: .09s; }
+.home-wordmark:hover span:nth-child(5) { transition-delay: .12s; }
+
+/* Staggered fade-up for the rest of the home page */
+.home-search-form { animation: ember-rise .6s cubic-bezier(.2, .8, .2, 1) .55s both; }
+.browser-feature-action { animation: ember-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+.browser-feature-action:nth-child(1) { animation-delay: .7s; }
+.browser-feature-action:nth-child(2) { animation-delay: .78s; }
+.browser-feature-action:nth-child(3) { animation-delay: .86s; }
+.browser-feature-action:nth-child(4) { animation-delay: .94s; }
+
+/* Tab favicon */
+.browser-logo { animation: ember-flicker 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+
+/* Click feedback on buttons, tabs and cards */
+button, .browser-tab, .game-card, .sidebar-btn {
+  transition: transform .15s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease, opacity .18s ease;
+}
+button:not(:disabled):active, .browser-tab:active, .game-card:active, .sidebar-btn:active {
+  transform: scale(.94);
+  transition-duration: .06s;
+}
+.browser-feature-action:not(:disabled):active { transform: scale(.92); }
+.browser-feature-action:hover svg { box-shadow: 0 0 0 4px rgba(255, 138, 40, .16), 0 0 18px rgba(255, 138, 40, .35); }
+.browser-feature-action svg { transition: box-shadow .25s ease, transform .25s ease; }
+.browser-feature-action:hover svg { transform: translateY(-2px) scale(1.06); }
+.game-card:hover { box-shadow: 0 12px 28px rgba(0, 0, 0, .3), 0 0 22px rgba(255, 107, 94, .25); }
+
+/* Dialogs and game player fade/scale in when opened */
+.feature-dialog {
+  transform: scale(.97);
+  transition: opacity .26s ease, transform .26s cubic-bezier(.2, .8, .2, 1), display .26s allow-discrete, overlay .26s allow-discrete;
+}
+.feature-dialog[open] { transform: none; }
+@starting-style { .feature-dialog[open] { opacity: 0; transform: scale(.97); } }
+.feature-dialog[open] .dialog-header { animation: ember-rise .35s ease-out .05s both; }
+.feature-dialog[open] .dialog-shell > :not(.dialog-header) { animation: ember-rise .4s ease-out .12s both; }
+.game-player:not([hidden]) { animation: ember-pop .3s cubic-bezier(.2, .8, .2, 1) both; }
+#game-frame { animation: ember-rise .45s ease-out .1s both; }
+.game-card { animation: ember-pop .35s cubic-bezier(.2, .8, .2, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-content > .home-logo, .home-wordmark span, .browser-logo { animation: none !important; }
+}
